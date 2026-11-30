@@ -25,12 +25,9 @@ This document separates code-level improvements from algorithm changes that need
 | 7 | Smart Logistics | K-Means clustering + OR-Tools VRP | Keep OR-Tools as optimizer; benchmark geographic clustering/distance calculations and add capacity/time-window constraints | Real order coordinates, vehicle capacities, delivery windows, road-distance/time data |
 | 8 | Market Intelligence | Weighted scoring rules | Keep explainable scoring until real market outcomes exist; then compare supervised ranking/regression | Real market observations, demand/sales outcomes, source/date/geography and product categories |
 | 9 | NLP / Semantic Intelligence | TF-IDF text vectors | Benchmark multilingual sentence embeddings against TF-IDF; support Indian languages and semantic retrieval | Human relevance judgements for artisan product/query pairs in supported languages |
-| 10 | OCR | Tesseract + OpenCV preprocessing | Benchmark Tesseract against PaddleOCR/EasyOCR on the same artisan-image set; select by CER/WER, language support and latency | Images of labels, invoices and product descriptions with verified transcriptions |
-| 11 | Verification | Pretrained EfficientNet-B0 embeddings + cosine similarity | Benchmark CLIP/DINOv2 or fine-tuned metric learning; calibrate threshold on held-out pairs | Same-item and different-item image pairs, including lighting/viewpoint variation |
-| 12 | Voice Intelligence | SpeechRecognition/Google service + language detection + rule-based intent | Benchmark Whisper and Indic ASR options; select by WER/CER, latency, privacy and offline needs | Recorded consented speech with verified transcripts for target Indian languages |
-| 13 | Waste Intelligence | Weighted rule-based reuse scoring | Keep explainable scoring; learn ranking only after reuse outcomes are recorded | Waste material, condition, processing cost, reuse outcome and resulting product sales |
-| 14 | Sustainability | Weighted score and fixed carbon factors | Source/version emission factors, geography and uncertainty; keep score components explainable | Verified material, energy, packaging and transport activity data plus factor references |
-| 15 | Digital Product Passport | Structured passport + SHA-256 integrity check | Improve schema validation, issuer/provenance evidence and tamper checks; this is not an ML task | Verified artisan, material-origin, process and custody records |
+| 10 | Voice Intelligence | SpeechRecognition/Google service + language detection + rule-based intent | Benchmark Whisper and Indic ASR options; select by WER/CER, latency, privacy and offline needs | Recorded consented speech with verified transcripts for target Indian languages |
+| 11 | Waste Intelligence | Weighted rule-based reuse scoring | Keep explainable scoring; learn ranking only after reuse outcomes are recorded | Waste material, condition, processing cost, reuse outcome and resulting product sales |
+| 12 | Sustainability | Weighted score and fixed carbon factors | Source/version emission factors, geography and uncertainty; keep score components explainable | Verified material, energy, packaging and transport activity data plus factor references |
 
 ## Evaluation rules
 
@@ -39,8 +36,7 @@ This document separates code-level improvements from algorithm changes that need
 - Cataloguing: macro-F1, per-class precision/recall, confusion matrices and a product-level held-out test set.
 - Anomaly: precision, recall, F1, average precision/PR-AUC and false-positive review burden.
 - Recommendation/NLP: Recall@K, Precision@K, NDCG@K and MAP@K from human or behavioural relevance labels.
-- OCR/ASR: character error rate, word error rate and latency.
-- Verification: ROC-AUC, PR-AUC, FAR, FRR and EER; choose thresholds on validation data only.
+- ASR: character error rate, word error rate and latency.
 - Logistics: distance/cost, constraint violations and on-time delivery against a defined baseline.
 - Sustainability: traceable emission factors and uncertainty; do not report a deterministic score as a trained ML prediction.
 
@@ -60,7 +56,6 @@ This document separates code-level improvements from algorithm changes that need
 | Inventory Intelligence | Removed training on labels derived from current stock coverage. Training now requires an observed future outcome column, `stockout_within_7d`; prediction uses an explainable reorder-point policy until such labels exist. | Training correctly refuses the current dataset because the future outcome is absent. Runtime and real-data evaluation pending. |
 | Product Cataloguing | Added held-out test-set accuracy, macro-F1 and per-class reports for category, material and color using the best validation checkpoint. | Code committed; training and test evaluation not executed locally. Current 12 images remain pipeline-only. |
 | NLP / Semantic Intelligence | Text normalization now preserves Unicode letters; removed the meaningless TF-IDF self-similarity (which was always 1.0); output clarifies keyword score is not calibrated probability. | Code committed; multilingual corpus and relevance benchmark still required. |
-| Craft Verification | Similarity outputs no longer call a high score `VERIFIED`; they return match-candidate wording and explicitly state that similarity is not probability or proof of authenticity. Added a real image-pair evaluation script with validation-only threshold selection and held-out test metrics. | Code committed; requires manually verified same/different physical-product pairs. |
 | Demand Prediction | Uses chronological train/validation/test partitions when a date field (`snapshot_date`, `date`, or `recorded_at`) exists; legacy random split is retained only as a clearly named fallback. | Code committed; current synthetic dataset still does not establish forecast validity. |
 | Fair Pricing | Uses chronological partitions when dated quote fields (`quote_date`, `created_at`, or `date`) exist; random splitting remains only for legacy undated data. | Code committed; current synthetic dataset still does not establish pricing validity. |
 
@@ -69,7 +64,6 @@ This document separates code-level improvements from algorithm changes that need
 - Inventory: one row per product/inventory snapshot, including a snapshot timestamp and an independently observed `stockout_within_7d` outcome recorded after the snapshot.
 - Cataloguing: image path, stable product ID, category, material, color, artisan/source, capture conditions; all images of one product must stay in one split.
 - NLP: product ID, original description, language, buyer query, judged relevance and annotator/source.
-- Verification: image A, image B, binary same-physical-product label, product IDs, and a preassigned train/validation/test split with product identities disjoint across splits.
 - Demand: dated sales/order snapshots and future demand target; no future-derived feature may enter the prediction inputs.
 - Pricing: dated artisan quotes and accepted transaction prices, with actual material/labour/overhead inputs.
 

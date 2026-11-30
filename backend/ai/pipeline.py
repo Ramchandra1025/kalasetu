@@ -34,16 +34,6 @@ class ProductIntelligencePipeline:
             data
         )
 
-    def run_dpp(
-        self,
-        product: Dict[str, Any],
-    ):
-
-        return self.run_module(
-            "digital_product_passport",
-            product,
-        )
-
     def run(
         self,
         module_inputs: Dict[str, Dict[str, Any]],

@@ -46,37 +46,39 @@
           <i data-lucide="package"></i><span>My products</span>
           <span class="nav-count" id="navProductCount">0</span>
         </button>
-        <button class="nav-item" data-view="ai-studio">
-          <i data-lucide="sparkles"></i><span>AI Studio</span>
-          <span class="nav-dot"></span>
-        </button>
-        <button class="nav-item" data-view="markets">
-          <i data-lucide="chart-no-axes-combined"></i><span>Market intelligence</span>
-        </button>
         <button class="nav-item" data-view="buyers">
           <i data-lucide="users-round"></i><span>Buyers &amp; enquiries</span>
         </button>
         <button class="nav-item" data-view="orders">
           <i data-lucide="shopping-bag"></i><span>Orders</span>
         </button>
-        <button class="nav-item" data-view="inventory">
-          <i data-lucide="boxes"></i><span>Inventory &amp; production</span>
-        </button>
-        <button class="nav-item" data-view="sustainability">
-          <i data-lucide="recycle"></i><span>Sustainability</span>
-        </button>
-        <button class="nav-item" data-view="analytics">
-          <i data-lucide="chart-no-axes-column"></i><span>Business analytics</span>
-        </button>
+        <details class="nav-more">
+          <summary>More workspace tools</summary>
+          <button class="nav-item" data-view="ai-studio">
+            <i data-lucide="sparkles"></i><span>AI Studio</span>
+          </button>
+          <button class="nav-item" data-view="markets">
+            <i data-lucide="chart-no-axes-combined"></i><span>Market intelligence</span>
+          </button>
+          <button class="nav-item" data-view="inventory">
+            <i data-lucide="boxes"></i><span>Inventory &amp; production</span>
+          </button>
+          <button class="nav-item" data-view="sustainability">
+            <i data-lucide="recycle"></i><span>Sustainability</span>
+          </button>
+          <button class="nav-item" data-view="analytics">
+            <i data-lucide="chart-no-axes-column"></i><span>Business analytics</span>
+          </button>
+        </details>
       </nav>
 
       <div class="sidebar-bottom">
         <div class="upgrade-card">
           <span class="upgrade-icon"><i data-lucide="lightbulb"></i></span>
-          <strong>Your next opportunity</strong>
-          <p>Explore new ways to showcase your craft to the right buyers.</p>
-          <button class="text-action" data-go="markets">
-            Explore opportunities <i data-lucide="arrow-up-right"></i>
+          <strong>Ready for the buyer shop</strong>
+          <p>Add a product, set stock and publish it when the listing is ready.</p>
+          <button class="text-action" data-go="products">
+            Manage products <i data-lucide="arrow-up-right"></i>
           </button>
         </div>
 
@@ -141,14 +143,14 @@
           <div class="welcome-row">
             <div>
               <div class="eyebrow">
-                <span class="eyebrow-dot"></span> YOUR ARTISAN WORKSPACE
+              <span class="eyebrow-dot"></span> YOUR ARTISAN WORKSPACE
               </div>
               <h1 id="welcomeTitle">Welcome <span class="wave">✳</span></h1>
-              <p class="muted">Let's grow your craft business, one opportunity at a time.</p>
+              <p class="muted">Prepare your shop, share your work and keep track of every order.</p>
             </div>
             <div class="welcome-actions">
-              <button class="button button-outline" data-go="markets">
-                <i data-lucide="compass"></i> Explore markets
+              <button class="button button-outline" data-go="buyers">
+                <i data-lucide="messages-square"></i> Review enquiries
               </button>
               <button class="button button-primary" data-action="add-product">
                 <i data-lucide="plus"></i> Add a product
@@ -159,15 +161,15 @@
           <section class="hero-card">
             <div class="hero-copy">
               <span class="hero-label">
-                <i data-lucide="sparkles"></i> MADE FOR YOUR CRAFT
+                <i data-lucide="store"></i> YOUR KALASETU SHOP
               </span>
               <h2>Your craft deserves<br />a <em>wider market.</em></h2>
               <p>
-                Bring your products to life, discover potential buyers and make
-                informed decisions with AI-assisted tools built around your craft.
+                Add a clear product story, set the available stock and publish
+                your listing for buyers to discover.
               </p>
-              <button class="button button-light" data-go="ai-studio">
-                Open AI Studio <i data-lucide="arrow-up-right"></i>
+              <button class="button button-light" data-go="products">
+                Manage my products <i data-lucide="arrow-up-right"></i>
               </button>
               <div class="hero-footnote">
                 <i data-lucide="shield-check"></i>
@@ -241,12 +243,12 @@
             <article class="metric-card">
               <div class="metric-top">
                 <span class="metric-icon sage"><i data-lucide="telescope"></i></span>
-                <span class="metric-label">DISCOVERY</span>
+                <span class="metric-label">BUYER CATALOGUE</span>
               </div>
-              <div class="metric-value" id="metricOpportunities">—</div>
+              <div class="metric-value" id="metricPublished">—</div>
               <div class="metric-bottom">
-                <span>Market opportunities</span>
-                <button data-go="markets">Explore <i data-lucide="arrow-up-right"></i></button>
+                <span>Published products</span>
+                <button data-go="products">Review <i data-lucide="arrow-up-right"></i></button>
               </div>
             </article>
           </section>
@@ -255,45 +257,31 @@
             <section class="panel insight-panel">
               <div class="panel-heading">
                 <div>
-                  <span class="section-kicker">INTELLIGENCE FOR YOUR CRAFT</span>
-                  <h2>Market insight</h2>
+                  <span class="section-kicker">FROM YOUR STUDIO TO THE SHOP</span>
+                  <h2>How buyers find your work</h2>
                 </div>
-                <span class="ai-chip"><i data-lucide="sparkles"></i> AI insights</span>
+                <span class="ai-chip"><i data-lucide="store"></i> Your shop flow</span>
               </div>
-              <div class="insight-content">
-                <div class="insight-image">
-                  <img
-                    src="https://images.unsplash.com/photo-1605000797499-95a51c5269ae?auto=format&fit=crop&w=700&q=80"
-                    alt="Artisan textile and natural craft materials"
-                    onerror="this.style.display='none'" />
-                  <span class="image-tag">CRAFT SPOTLIGHT</span>
-                </div>
-                <div class="insight-copy">
-                  <span class="opportunity-label"><span></span> OPPORTUNITY TO EXPLORE</span>
-                  <h3>Find the right audience for your craft.</h3>
-                  <p>
-                    Use product details, available market signals and buyer preferences
-                    to discover where your work may fit.
-                  </p>
-                  <button class="text-action" data-go="markets">
-                    Explore recommendations <i data-lucide="arrow-up-right"></i>
-                  </button>
-                </div>
+              <div class="seller-flow">
+                <div><span>01</span><strong>Add your product</strong><small>Photo, craft details, price and stock</small></div>
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+                <div><span>02</span><strong>Publish the listing</strong><small>Published items appear in the buyer catalogue</small></div>
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+                <div><span>03</span><strong>Follow orders</strong><small>Review order status and fulfilment details</small></div>
               </div>
               <div class="insight-footer">
                 <i data-lucide="info"></i>
-                Recommendations depend on available data. Review suggestions before
-                making business decisions.
+                Keep stock above zero before publishing a product to the buyer shop.
               </div>
             </section>
 
             <section class="panel next-steps-panel">
               <div class="panel-heading">
                 <div>
-                  <span class="section-kicker">A LITTLE PROGRESS EVERY DAY</span>
-                  <h2>Your next steps</h2>
+                  <span class="section-kicker">GET READY TO SELL</span>
+                  <h2>Launch checklist</h2>
                 </div>
-                <span class="steps-count" id="stepsCount">3 tasks</span>
+                <span class="steps-count" id="stepsCount">3 steps</span>
               </div>
               <div class="task-list" id="taskList">
                 <label class="task-item">
@@ -428,11 +416,11 @@
           <div class="ai-welcome panel">
             <div class="ai-orb"><i data-lucide="sparkles"></i></div>
             <div>
-              <span class="section-kicker">16 AI CAPABILITIES</span>
+              <span class="section-kicker">OPTIONAL TOOLS</span>
               <h2>Technology that supports your craft.</h2>
               <p>
-                Choose a tool for the task you want to complete. AI suggestions
-                should support your expertise, not replace it.
+                Some tools are prototypes or still awaiting a service connection.
+                Check each tool's status before relying on its output.
               </p>
             </div>
           </div>
@@ -997,59 +985,6 @@
       <span>Based on recorded reuse activity</span>
     </article>
 
-    <article class="metric-card">
-      <div class="metric-icon">
-        <i data-lucide="shield-check"></i>
-      </div>
-      <p>Provenance records</p>
-      <h2 id="sustainabilityProvenanceCount">—</h2>
-      <span>Product records with verification evidence</span>
-    </article>
-
-  </section>
-
-  <!-- WASTE-TO-PRODUCT IDEAS -->
-  <section class="panel sustainability-panel">
-    <div class="panel-header sustainability-panel-header">
-      <div>
-        <span class="eyebrow">CIRCULAR CRAFT</span>
-        <h2>Waste-to-product ideas</h2>
-        <p class="muted">
-          Explore possible uses for leftover craft materials.
-        </p>
-      </div>
-
-      <button class="button button-outline"
-              type="button"
-              id="generateWasteIdeas">
-        <i data-lucide="sparkles"></i>
-        Explore ideas
-      </button>
-    </div>
-
-    <div class="sustainability-intro">
-      <div class="sustainability-intro-icon">
-        <i data-lucide="lightbulb"></i>
-      </div>
-      <div>
-        <h3>Give leftover materials a second life</h3>
-        <p>
-          Discover possible craft applications based on material type,
-          quantity, condition and traditional artisan techniques.
-        </p>
-      </div>
-    </div>
-
-    <div id="wasteIdeasList" class="sustainability-card-grid">
-      <article class="sustainability-empty-card">
-        <i data-lucide="recycle"></i>
-        <h3>Ideas will appear here</h3>
-        <p>
-          Connect a waste-to-product recommendation service to
-          explore material-specific ideas.
-        </p>
-      </article>
-    </div>
   </section>
 
   <!-- SUSTAINABILITY INSIGHTS -->
@@ -1059,7 +994,7 @@
         <span class="eyebrow">RESPONSIBLE PRODUCTION</span>
         <h2>Sustainability insights</h2>
         <p class="muted">
-          Review model-supported indicators and their underlying assumptions.
+          Review recorded indicators and their underlying assumptions.
         </p>
       </div>
     </div>
@@ -1096,21 +1031,6 @@
         </div>
       </article>
 
-      <article class="sustainability-insight-card">
-        <div class="sustainability-insight-icon">
-          <i data-lucide="brain"></i>
-        </div>
-        <h3>Model-supported insights</h3>
-        <p>
-          Display recommendations with their data sources,
-          assumptions, limitations and evaluation evidence.
-        </p>
-        <div class="insight-meta">
-          <span>Required data</span>
-          <strong>Model output and methodology</strong>
-        </div>
-      </article>
-
     </div>
 
     <div class="sustainability-note">
@@ -1120,76 +1040,6 @@
         the necessary data and measurement methodology are available.
         Missing measurements must not be treated as zero.
       </p>
-    </div>
-  </section>
-
-  <!-- CRAFT TRUST & PROVENANCE -->
-  <section class="panel sustainability-panel">
-    <div class="panel-header">
-      <div>
-        <span class="eyebrow">CRAFT HERITAGE & TRUST</span>
-        <h2>Craft trust &amp; provenance</h2>
-        <p class="muted">
-          Explore verification evidence and product passport information.
-        </p>
-      </div>
-    </div>
-
-    <div class="provenance-layout">
-
-      <div class="provenance-intro">
-        <div class="provenance-main-icon">
-          <i data-lucide="badge-check"></i>
-        </div>
-        <h3>Preserve the story behind every craft</h3>
-        <p>
-          Organise available information about artisan identity,
-          craft traditions, material origin and product history.
-        </p>
-
-        <ul class="provenance-checklist">
-          <li>
-            <i data-lucide="user-round-check"></i>
-            Artisan identity evidence
-          </li>
-          <li>
-            <i data-lucide="scroll-text"></i>
-            Craft tradition and product details
-          </li>
-          <li>
-            <i data-lucide="map-pin"></i>
-            Material and origin information
-          </li>
-          <li>
-            <i data-lucide="file-check"></i>
-            Supporting documents and evidence
-          </li>
-        </ul>
-      </div>
-
-      <div class="provenance-record-panel">
-        <div class="provenance-record-heading">
-          <div>
-            <h3>Product passport</h3>
-            <p class="muted">
-              Product identity and supporting evidence
-            </p>
-          </div>
-          <i data-lucide="book-open-check"></i>
-        </div>
-
-        <div id="provenanceRecordsList">
-          <div class="sustainability-empty-card">
-            <i data-lucide="file-search"></i>
-            <h3>No connected passport records</h3>
-            <p>
-              Product passport information will appear here when
-              the relevant records and verification workflow are connected.
-            </p>
-          </div>
-        </div>
-      </div>
-
     </div>
   </section>
 

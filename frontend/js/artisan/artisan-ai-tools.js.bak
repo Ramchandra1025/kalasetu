@@ -131,25 +131,6 @@
         ["local_sourcing", "Locally sourced?", "text", "yes"]
       ]
     },
-
-    digital_product_passport: {
-      title: "Digital Product Passport",
-      description: "Generate the existing prototype passport and inspect its verification status.",
-      fields: [
-        ["product_id", "Product ID", "text", "demo-product-001"],
-        ["product_name", "Product name", "text", "Handcrafted wooden bowl"],
-        ["artisan_id", "Artisan ID", "text", "demo-artisan-001"],
-        ["artisan_name", "Artisan name", "text", "Demo Artisan"],
-        ["craft_category", "Craft category", "text", "Woodcraft"],
-        ["material", "Primary material", "text", "Wood"],
-        ["origin_state", "Origin state", "text", "Karnataka"],
-        ["origin_district", "Origin district", "text", "Bagalkot"],
-        ["production_method", "Production method", "text", "Handcrafted"],
-        ["material_source", "Material source", "text", "Local supplier"],
-        ["sustainability_score", "Sustainability score", "number", 75],
-        ["carbon_impact_kg_co2e", "Carbon impact (kg CO₂e)", "number", 1.2]
-      ]
-    }
   };
 
   const EXAMPLE_KEYS = new Set(
@@ -283,7 +264,7 @@
     intro.appendChild(element(
       "p",
       "",
-      "Research limitation: some models use synthetic or experimental data. A registered or healthy service is not proof of validated accuracy. Digital Product Passport output is currently a prototype, not blockchain-backed verification."
+      "Research limitation: some models use synthetic or experimental data. A registered or healthy service is not proof of validated accuracy."
     ));
     mount.appendChild(intro);
 

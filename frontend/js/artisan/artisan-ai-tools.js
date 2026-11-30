@@ -78,78 +78,6 @@
       ]
     },
 
-    inventory: {
-      title: "Inventory Intelligence",
-      description: "Estimate stock coverage, safety stock and reorder quantity.",
-      fields: [
-        ["product_category", "Product category", "text", "Handicrafts"],
-        ["material", "Primary material", "text", "Wood"],
-        ["region", "Region", "text", "Karnataka"],
-        ["current_stock", "Current stock (units)", "number", 20],
-        ["minimum_stock", "Minimum stock (units)", "number", 5],
-        ["maximum_stock", "Maximum stock (units)", "number", 100],
-        ["average_daily_sales", "Average daily sales", "number", 2],
-        ["recent_daily_sales", "Recent daily sales", "number", 3],
-        ["historical_demand", "Historical demand", "number", 60],
-        ["demand_growth", "Demand growth", "number", 0.1],
-        ["lead_time_days", "Supplier lead time (days)", "number", 7],
-        ["unit_price", "Unit price (â‚¹)", "number", 800],
-        ["days_since_last_order", "Days since last order", "number", 10],
-        ["stockout_count", "Previous stockout count", "number", 1]
-      ]
-    },
-
-    waste: {
-      title: "Waste-to-Product",
-      description: "Explore reuse possibilities from craft material waste.",
-      fields: [
-        ["craft_category", "Craft category", "text", "Woodcraft"],
-        ["material", "Waste material", "text", "Wood"],
-        ["waste_quantity_kg", "Waste quantity (kg)", "number", 5],
-        ["condition_score", "Condition score (0â€“1)", "number", 0.8],
-        ["reuse_compatibility", "Reuse compatibility (0â€“1)", "number", 0.7],
-        ["demand_score", "Demand score (0â€“1)", "number", 0.6],
-        ["processing_effort", "Processing effort (0â€“1)", "number", 0.3],
-        ["disposal_cost", "Disposal cost (â‚¹)", "number", 100],
-        ["expected_reuse_value", "Expected reuse value (â‚¹)", "number", 500]
-      ]
-    },
-
-    sustainability: {
-      title: "Sustainability Intelligence",
-      description: "Estimate sustainability indicators and carbon impact.",
-      fields: [
-        ["product_id", "Product ID", "text", "demo-product-001"],
-        ["product_category", "Product category", "text", "Handicrafts"],
-        ["material", "Primary material", "text", "Wood"],
-        ["material_weight_kg", "Material weight (kg)", "number", 2],
-        ["production_energy_kwh", "Production energy (kWh)", "number", 1.5],
-        ["waste_kg", "Production waste (kg)", "number", 0.2],
-        ["packaging_type", "Packaging type", "text", "Recyclable cardboard"],
-        ["transport_distance_km", "Transport distance (km)", "number", 100],
-        ["recyclability", "Recyclability", "text", "high"],
-        ["local_sourcing", "Locally sourced?", "text", "yes"]
-      ]
-    },
-
-    digital_product_passport: {
-      title: "Digital Product Passport",
-      description: "Generate the existing prototype passport and inspect its verification status.",
-      fields: [
-        ["product_id", "Product ID", "text", "demo-product-001"],
-        ["product_name", "Product name", "text", "Handcrafted wooden bowl"],
-        ["artisan_id", "Artisan ID", "text", "demo-artisan-001"],
-        ["artisan_name", "Artisan name", "text", "Demo Artisan"],
-        ["craft_category", "Craft category", "text", "Woodcraft"],
-        ["material", "Primary material", "text", "Wood"],
-        ["origin_state", "Origin state", "text", "Karnataka"],
-        ["origin_district", "Origin district", "text", "Bagalkot"],
-        ["production_method", "Production method", "text", "Handcrafted"],
-        ["material_source", "Material source", "text", "Local supplier"],
-        ["sustainability_score", "Sustainability score", "number", 75],
-        ["carbon_impact_kg_co2e", "Carbon impact (kg COâ‚‚e)", "number", 1.2]
-      ]
-    }
   };
 
   const EXAMPLE_KEYS = new Set(
@@ -294,11 +222,6 @@ function findMountPoint() {
     "",
     "Choose a capability above to open its workspace. Example inputs are for testing, not live market data."
   ));
-  intro.appendChild(element(
-    "p",
-    "",
-    "Some services use experimental or synthetic data. Digital Product Passport output is a prototype and is not blockchain-backed."
-  ));
   mount.appendChild(intro);
 
   const workspace = element("div", "ks-ai-workspace");
@@ -341,12 +264,6 @@ function findMountPoint() {
       } else {
         data[key] = raw;
       }
-    }
-
-    if (moduleName === "waste") {
-      // These are optional fields in the service contract.
-      if (!("disposal_cost" in data)) data.disposal_cost = 0;
-      if (!("expected_reuse_value" in data)) data.expected_reuse_value = 0;
     }
 
     return data;
@@ -496,22 +413,13 @@ function init() {
         pricing: "pricing",
         demand: "demand",
         market: "market",
-        buyers: "recommendation",
-        waste: "waste",
-        inventory: "inventory",
-        sustainability: "sustainability",
-        dpp: "digital_product_passport"
+        buyers: "recommendation"
     };
 
     const pendingTools = {
         vision: "Product vision & cataloguing",
-        verification: "Craft verification",
-        anomaly: "Scam & anomaly alerts",
-        nlp: "Semantic craft search",
-        ocr: "Text extraction (OCR)",
         voice: "Voice & language assistant",
-        logistics: "Smart logistics",
-        poster: "AI marketing poster"
+        logistics: "Smart logistics"
     };
 
     studio.dataset.aiWorkbenchBound = "true";

@@ -58,57 +58,6 @@ def list_ai_services():
     )
 
 
-@ai_bp.post("/dpp")
-def generate_dpp():
-
-    try:
-
-        data = request.get_json(
-            silent=True
-        )
-
-        if data is None:
-            raise AIInputError(
-                "Request body must contain JSON."
-            )
-
-        result = pipeline.run_dpp(
-            data
-        )
-
-        return jsonify(result), 200
-
-    except AIInputError as exc:
-
-        return jsonify(
-            {
-                "success": False,
-                "error": str(exc),
-            }
-        ), 400
-
-    except AIModelNotAvailableError as exc:
-
-        return jsonify(
-            {
-                "success": False,
-                "error": str(exc),
-            }
-        ), 503
-
-    except Exception as exc:
-        logging.exception("Digital product passport prediction failed")
-
-        return jsonify(
-            {
-                "success": False,
-                "error": (
-                    "AI service failed."
-                ),
-            }
-        ), 500
-
-
 @ai_bp.post("/pricing")
 def predict_pricing():
     try:

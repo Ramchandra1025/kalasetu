@@ -2,8 +2,6 @@
 KalaSetu AI service registry.
 """
 
-from .dpp_service import DPPService
-
 from .model_services import (
     CataloguingService,
     PricingService,
@@ -13,7 +11,6 @@ from .model_services import (
     WasteService,
     AnomalyService,
     NLPService,
-    OCRService,
     VoiceService,
     InventoryService,
     LogisticsService,
@@ -51,9 +48,6 @@ class AIServiceRegistry:
             "nlp":
                 NLPService(),
 
-            "ocr":
-                OCRService(),
-
             "voice":
                 VoiceService(),
 
@@ -66,8 +60,6 @@ class AIServiceRegistry:
             "sustainability":
                 SustainabilityService(),
 
-            "digital_product_passport":
-                DPPService(),
         }
 
     def get(

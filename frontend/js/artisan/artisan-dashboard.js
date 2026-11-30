@@ -19,10 +19,6 @@ const API = {
   orders: "/api/artisan/orders",
 };
 
-const STORAGE = {
-  tasks: "kalasetu_artisan_tasks_v1"
-};
-
 /* ============================================================
    AI TOOL DIRECTORY
    These cards describe capabilities. They do not imply that
@@ -37,14 +33,6 @@ const aiTools = [
     description: "Analyse product imagery and prepare product listings.",
     status: "Integration pending"
   },
-  {
-    id: "verification",
-    name: "Craft verification",
-    icon: "badge-check",
-    description: "Compare craft evidence and provide similarity-based guidance.",
-    status: "Integration pending"
-  },
-
 {
   id: "pricing",
   name: "Fair pricing assistant",
@@ -75,45 +63,10 @@ const aiTools = [
     status: "Integration pending"
   },
   {
-    id: "waste",
-    name: "Waste intelligence",
-    icon: "recycle",
-    description: "Explore practical ways to reuse leftover craft materials.",
-    status: "Integration pending"
-  },
-  {
-    id: "anomaly",
-    name: "Scam & anomaly alerts",
-    icon: "shield-alert",
-    description: "Flag unusual activity for further review.",
-    status: "Integration pending"
-  },
-  {
-    id: "nlp",
-    name: "Semantic craft search",
-    icon: "search-code",
-    description: "Support meaning-aware search and related-product discovery.",
-    status: "Integration pending"
-  },
-  {
-    id: "ocr",
-    name: "Text extraction (OCR)",
-    icon: "scan-text",
-    description: "Extract text from supported images and documents.",
-    status: "Integration pending"
-  },
-  {
     id: "voice",
     name: "Voice & language assistant",
     icon: "languages",
     description: "Support available language and voice workflows.",
-    status: "Integration pending"
-  },
-  {
-    id: "inventory",
-    name: "Inventory intelligence",
-    icon: "boxes",
-    description: "Interpret stock and material records when available.",
     status: "Integration pending"
   },
   {
@@ -123,27 +76,6 @@ const aiTools = [
     description: "Explore fulfilment planning using delivery information.",
     status: "Integration pending"
   },
-  {
-    id: "sustainability",
-    name: "Sustainability intelligence",
-    icon: "leaf",
-    description: "Review sustainability indicators and their assumptions.",
-    status: "Integration pending"
-  },
-  {
-    id: "dpp",
-    name: "Digital product passport",
-    icon: "fingerprint",
-    description: "Organise product identity and provenance information.",
-    status: "Integration pending"
-  },
-  {
-    id: "poster",
-    name: "AI marketing poster",
-    icon: "image-plus",
-    description: "Prepare promotional content for product campaigns.",
-    status: "Generator integration pending"
-  }
 ];
 
 /* ============================================================
@@ -154,7 +86,6 @@ let products = [];
 let account = null;
 let profile = null;
 let dashboardStats = {};
-let tasks = [false, false, false];
 let dashboardLoading = false;
 let enquiries = [];
 let enquiriesLoading = false;
@@ -616,19 +547,20 @@ function renderMetrics(summary = dashboardStats) {
     summary?.pending_orders ??
     "—";
 
-  const opportunities =
-    summary?.market_opportunities ?? "—";
+  const publishedCount = products.filter(
+    product => product.status === "published"
+  ).length;
 
   const metricProducts = $("#metricProducts");
   const metricEnquiries = $("#metricEnquiries");
   const metricOrders = $("#metricOrders");
-  const metricOpportunities = $("#metricOpportunities");
+  const metricPublished = $("#metricPublished");
   const navProductCount = $("#navProductCount");
 
   if (metricProducts) metricProducts.textContent = productCount;
   if (metricEnquiries) metricEnquiries.textContent = enquiries;
   if (metricOrders) metricOrders.textContent = orders;
-  if (metricOpportunities) metricOpportunities.textContent = opportunities;
+  if (metricPublished) metricPublished.textContent = publishedCount;
 
   if (navProductCount) {
     navProductCount.textContent = products.length;
@@ -828,6 +760,7 @@ story: serverProfile.craft_story || "",
     renderRecentProducts();
     renderAllProducts();
     renderMetrics(dashboardStats);
+    renderTasks();
 
     console.info("KalaSetu dashboard loaded from the backend.");
   } catch (error) {
@@ -1624,11 +1557,7 @@ function handleToolClick(id) {
     demand: "markets",
     market: "markets",
     buyers: "buyers",
-    inventory: "inventory",
     logistics: "inventory",
-    waste: "sustainability",
-    sustainability: "sustainability",
-    dpp: "sustainability",
     vision: "products"
   };
 
@@ -1703,64 +1632,80 @@ function renderAiTools() {
 }
 
 /* ============================================================
-   ONBOARDING TASKS
-   These checkboxes are browser-local UI preferences only.
-   They do not represent completed server workflows.
+   LAUNCH CHECKLIST
+   Status is derived from the saved artisan profile and catalogue.
    ============================================================ */
 
 function renderTasks() {
   const root = $("#taskList");
   if (!root) return;
 
+  const profileReady = Boolean(
+    profile?.name?.trim() && profile?.craft?.trim() && profile?.location?.trim()
+  );
+  const hasProduct = products.length > 0;
+  const hasPublishedProduct = products.some(
+    product => product.status === "published"
+  );
   const taskData = [
-    [
-      "Complete your craft profile",
-      "Help buyers understand your craft and background."
-    ],
-    [
-      "Review buyer enquiries",
-      "Respond when enquiry functionality is available."
-    ],
-    [
-      "Review your product details",
-      "Keep product prices and stock information current."
-    ]
+    {
+      label: "Complete your craft profile",
+      detail: profileReady
+        ? "Your maker details are ready for buyers."
+        : "Add your name, craft and location.",
+      complete: profileReady,
+      action: profileReady ? "Edit profile" : "Add details",
+      destination: "profile"
+    },
+    {
+      label: "Add a product",
+      detail: hasProduct
+        ? `${products.length} product${products.length === 1 ? "" : "s"} in your catalogue.`
+        : "Add a photo, price and available stock.",
+      complete: hasProduct,
+      action: hasProduct ? "View catalogue" : "Add product",
+      destination: hasProduct ? "products" : "new-product"
+    },
+    {
+      label: "Publish a product",
+      detail: hasPublishedProduct
+        ? "A listing is visible in the buyer catalogue."
+        : hasProduct
+          ? "Check stock, then publish a listing for buyers."
+          : "Add a product first, then publish it.",
+      complete: hasPublishedProduct,
+      action: hasPublishedProduct ? "View catalogue" : hasProduct ? "Manage products" : "Add product",
+      destination: hasProduct || hasPublishedProduct ? "products" : "new-product"
+    }
   ];
 
-  root.innerHTML = taskData.map((task, index) => `
-    <label class="task-item">
-      <input
-        type="checkbox"
-        data-task="${index}"
-        ${tasks[index] ? "checked" : ""}
-      />
-
-      <span class="task-check">${icon("check")}</span>
-
+  root.innerHTML = taskData.map(task => `
+    <article class="task-item${task.complete ? " is-complete" : ""}">
+      <span class="task-check" aria-hidden="true">${icon(task.complete ? "check" : "circle")}</span>
       <span class="task-copy">
-        <strong>${escapeHTML(task[0])}</strong>
-        <small>${escapeHTML(task[1])}</small>
+        <strong>${escapeHTML(task.label)}</strong>
+        <small>${escapeHTML(task.detail)}</small>
       </span>
-
-      ${icon("chevron-right", "task-arrow")}
-    </label>
+      <button type="button" class="task-action" data-task-go="${escapeHTML(task.destination)}">
+        ${escapeHTML(task.action)}
+      </button>
+    </article>
   `).join("");
 
-  const completed = tasks.filter(Boolean).length;
-  const remaining = tasks.length - completed;
+  const completed = taskData.filter(task => task.complete).length;
+  const remaining = taskData.length - completed;
 
   if ($("#stepsCount")) {
-    $("#stepsCount").textContent = `${remaining} remaining`;
+    $("#stepsCount").textContent = remaining ? `${remaining} remaining` : "Shop ready";
   }
 
   if ($("#completionText")) {
-    $("#completionText").textContent =
-      `${completed} of ${tasks.length}`;
+    $("#completionText").textContent = `${completed} of ${taskData.length}`;
   }
 
   if ($("#completionBar")) {
     $("#completionBar").style.width =
-      `${tasks.length ? completed / tasks.length * 100 : 0}%`;
+      `${taskData.length ? completed / taskData.length * 100 : 0}%`;
   }
 
   refreshIcons();
@@ -2110,18 +2055,16 @@ document.addEventListener("click", event => {
     renderAllProducts();
   });
 
-  $("#taskList")?.addEventListener("change", event => {
-    const input = event.target.closest("[data-task]");
-    if (!input) return;
+  $("#taskList")?.addEventListener("click", event => {
+    const action = event.target.closest("[data-task-go]");
+    if (!action) return;
 
-    const index = Number(input.dataset.task);
+    if (action.dataset.taskGo === "new-product") {
+      openProductModal();
+      return;
+    }
 
-    if (index < 0 || index >= tasks.length) return;
-
-    tasks[index] = input.checked;
-
-    saveJSON(STORAGE.tasks, tasks);
-    renderTasks();
+    navigate(action.dataset.taskGo);
   });
 
   document.addEventListener("click", event => {
@@ -2208,11 +2151,6 @@ if (publishButton) {
 
 async function initDashboard() {
   window.KalaSetuI18n?.init();
-  tasks = readJSON(STORAGE.tasks, [false, false, false]);
-
-  if (!Array.isArray(tasks) || tasks.length !== 3) {
-    tasks = [false, false, false];
-  }
 
   products = [];
   account = null;

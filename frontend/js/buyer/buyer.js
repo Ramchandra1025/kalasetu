@@ -10,7 +10,8 @@
     shared: "kalasetu_buyer_shared",
     viewed: "kalasetu_buyer_viewed",
     cart: "kalasetu_buyer_cart",
-    personalisation: "kalasetu_buyer_personalisation"
+    personalisation: "kalasetu_buyer_personalisation",
+    interest: "kalasetu_buyer_interest"
   };
 
   function readJSON(key, fallback = []) {
@@ -370,7 +371,7 @@ function normalizeProduct(raw) {
         openProduct(productId);
       }
     } catch (error) {
-      setHTML("#productGrid", emptyState(error.message));
+      setHTML("#shopProducts", emptyState(error.message));
       toast(error.message);
     }
   }
@@ -413,6 +414,7 @@ function productCard(product) {
 
   const stock = hasStock ? Number(rawStock) : null;
   const outOfStock = stock !== null && stock <= 0;
+  const canPurchase = validPrice && stock !== null && stock > 0;
   const inCart = Number(state.cart[id] || 0);
 
   const stockLabel = outOfStock
@@ -503,14 +505,14 @@ function productCard(product) {
           <button class="ks-product-add"
                   type="button"
                   data-add="${safeId}"
-                  ${outOfStock ? "disabled" : ""}>
-            ${outOfStock ? "Out of stock" : inCart > 0 ? `Add more (${inCart})` : "Add to cart"}
+                  ${canPurchase ? "" : "disabled"}>
+            ${outOfStock ? "Out of stock" : !validPrice ? "Price unavailable" : stock === null ? "Check availability" : inCart > 0 ? `Add more (${inCart})` : "Add to cart"}
           </button>
 
           <button class="ks-product-buy"
                   type="button"
                   data-buy-now="${safeId}"
-                  ${outOfStock ? "disabled" : ""}>
+                  ${canPurchase ? "" : "disabled"}>
             Buy now
           </button>
 
@@ -663,6 +665,8 @@ function renderHomeProducts() {
         (entry) => entry.product.category
       )
     ]);
+    const savedInterest = localStorage.getItem(STORAGE.interest);
+    if (savedInterest) preferredCategories.add(savedInterest);
 
     let recommendations = state.products.filter(
       (product) =>
@@ -735,8 +739,8 @@ setHTML("#recommended", html);
           <div class="cart-item">
             <div class="cart-item-info">
               <h3>${escapeHTML(product.name)}</h3>
-              <p>${cash(product.price)} each</p>
-              <p>Line total: ${cash(product.price * quantity)}</p>
+              <p>${product.price === null ? "Price pending" : `${cash(product.price)} each`}</p>
+              <p>Line total: ${product.price === null ? "Price pending" : cash(product.price * quantity)}</p>
             </div>
             <div class="cart-item-controls">
               <button type="button" data-qty="${escapeHTML(product.id)}" data-delta="-1" aria-label="Decrease quantity">−</button>
@@ -746,10 +750,14 @@ setHTML("#recommended", html);
             </div>
           </div>
         `).join("")
-        : emptyState("Your cart is empty.")
+        : `<div class="empty-state cart-empty"><p>Your bag is empty. Find a handmade piece to get started.</p><button class="outline" type="button" data-view="shop">Explore crafts</button></div>`
     );
 
-    setHTML("#cartTotal", `<span>Total</span><span>${cash(cartSubtotal())}</span>`);
+    const hasUnknownPrice = entries.some(({ product }) => product.price === null);
+    setHTML(
+      "#cartTotal",
+      `<span>Total</span><span>${hasUnknownPrice ? "Price confirmation needed" : cash(cartSubtotal())}</span>`
+    );
 
     const checkoutButton = $("#checkout");
     if (checkoutButton) {
@@ -791,6 +799,16 @@ function renderAll() {
       return;
     }
 
+    if (product.stock === null) {
+      toast("Availability has not been confirmed for this product yet.");
+      return;
+    }
+
+    if (product.price === null || !Number.isFinite(product.price)) {
+      toast("A price has not been confirmed for this product yet.");
+      return;
+    }
+
     if (product.stock < 1) {
       toast("This product is currently out of stock.");
       return;
@@ -816,12 +834,16 @@ function renderAll() {
   function changeQuantity(id, delta) {
     const product = getProduct(id);
     if (!product) return;
+    if (product.stock === null && delta > 0) {
+      toast("Availability has not been confirmed for this product yet.");
+      return;
+    }
 
     const next = Number(state.cart[id] || 0) + delta;
 
     if (next <= 0) {
       delete state.cart[id];
-    } else if (next > product.stock) {
+    } else if (product.stock !== null && next > product.stock) {
       toast(`Only ${product.stock} item(s) are available.`);
       return;
     } else {
@@ -916,6 +938,8 @@ function renderAll() {
       ? `<img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" style="width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;background:var(--sage);margin-bottom:16px;">`
       : `<div class="ks-product-image-fallback" style="margin-bottom:16px;"><span aria-hidden="true">✳</span><span>Image unavailable</span></div>`;
 
+    const canPurchase = product.price !== null && product.stock !== null && product.stock > 0;
+    const priceText = product.price === null ? "Price unavailable" : cash(product.price);
     const stockText = product.stock > 0
       ? `${product.stock} in stock`
       : product.stock === 0
@@ -930,7 +954,7 @@ function renderAll() {
         <div>
           <p class="kicker">${escapeHTML(product.category)}</p>
           <h2>${escapeHTML(product.name)}</h2>
-          <p class="modal-price">${cash(product.price)}</p>
+          <p class="modal-price">${priceText}</p>
           <p>${escapeHTML(product.description)}</p>
           <p><strong>Artisan:</strong> ${escapeHTML(product.artisan)}</p>
           <p><strong>Location:</strong> ${escapeHTML(product.location)}</p>
@@ -939,10 +963,9 @@ function renderAll() {
           <p><strong>Dimensions:</strong> ${escapeHTML(product.dimensions)}</p>
           <p><strong>Stock:</strong> ${escapeHTML(stockText)}</p>
           <div class="product-actions">
-            <button class="primary" type="button" data-add="${escapeHTML(product.id)}" ${product.stock === 0 ? "disabled" : ""}>Add to cart</button>
-            <button class="buy-now" type="button" data-buy-now="${escapeHTML(product.id)}" ${product.stock === 0 ? "disabled" : ""}>Buy now</button>
+            <button class="primary" type="button" data-add="${escapeHTML(product.id)}" ${canPurchase ? "" : "disabled"}>Add to cart</button>
+            <button class="buy-now" type="button" data-buy-now="${escapeHTML(product.id)}" ${canPurchase ? "" : "disabled"}>Buy now</button>
             <button class="outline" type="button" data-wish="${escapeHTML(product.id)}" aria-pressed="${saved}" aria-label="${saved ? "Remove from wishlist" : "Save to wishlist"}">${saved ? "♥ Wishlisted" : "♡ Wishlist"}</button>
-            <button class="ghost" type="button" data-enquire="${escapeHTML(product.id)}">Enquire</button>
           </div>
         </div>
       </div>`
@@ -964,6 +987,11 @@ function buyNow(id) {
   const product = getProduct(id);
   if (!product) {
     toast("Product not found.");
+    return;
+  }
+
+  if (product.stock === null || product.price === null) {
+    toast("Price and availability must be confirmed before checkout.");
     return;
   }
 
@@ -995,7 +1023,6 @@ function show(view) {
     "shared",
     "orders",
     "tracking",
-    "messages",
     "profile",
     "settings",
     "cart"
@@ -1081,7 +1108,7 @@ function show(view) {
                   <button type="button" data-track-order="${escapeHTML(id || "")}">Track order</button>
                 </article>`;
             }).join("")
-          : emptyState("You have not placed any orders yet.")
+          : `<div class="empty-state orders-empty"><p>Your orders will appear here after checkout.</p><button class="outline" type="button" data-view="shop">Explore crafts</button></div>`
       );
     } catch (error) {
       setHTML("#orders", emptyState(error.message));
@@ -1146,6 +1173,11 @@ function show(view) {
     }
 
     form.classList.remove("hidden");
+    const buyerName = $("#name")?.value.trim();
+    const deliveryName = $("#deliveryName");
+    if (deliveryName && !deliveryName.value && buyerName) {
+      deliveryName.value = buyerName;
+    }
     form.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -1187,6 +1219,13 @@ function show(view) {
 
     if (!entries.length) {
       toast("Your cart is empty.");
+      return;
+    }
+
+    if (entries.some(({ product, quantity }) =>
+      product.stock === null || product.price === null || product.stock < quantity
+    )) {
+      toast("Check current price and stock for every item before checkout.");
       return;
     }
 
@@ -1285,7 +1324,8 @@ function show(view) {
     if ($("#email")) $("#email").value = user.email || "";
 
     if ($("#interest")) {
-      $("#interest").value = user.interest || user.preferred_craft || "";
+      $("#interest").value = localStorage.getItem(STORAGE.interest) ||
+        user.interest || user.preferred_craft || "";
     }
   } catch (error) {
     console.error("Profile loading failed:", error);
@@ -1295,20 +1335,10 @@ function show(view) {
 
   async function saveProfile(event) {
     event.preventDefault();
-
-    const name = $("#profileName")?.value.trim();
-    const phone = $("#profilePhone")?.value.trim();
-
-    try {
-      await apiRequest("/profile", {
-        method: "PUT",
-        body: { name, phone }
-      });
-
-      toast("Profile updated.");
-    } catch (error) {
-      toast(error.message);
-    }
+    const interest = $("#interest")?.value || "";
+    localStorage.setItem(STORAGE.interest, interest);
+    renderRecommendations();
+    toast("Craft preference saved on this device.");
   }
 
   async function logout(event) {
@@ -1333,6 +1363,15 @@ function show(view) {
 
     $("#search")?.addEventListener("input", (event) => {
       state.search = event.target.value;
+      renderProductList();
+    });
+
+    $("#search")?.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      state.search = event.currentTarget.value.trim();
+      state.category = "All";
+      show("shop");
       renderProductList();
     });
 
@@ -1403,6 +1442,7 @@ function show(view) {
 
       if (target.matches("[data-cat]")) {
         state.category = target.dataset.cat;
+        if (state.view !== "shop") show("shop");
         renderProductList();
         return;
       }
@@ -1457,26 +1497,6 @@ function show(view) {
         return;
       }
 
-      if (target.matches("[data-enquire]")) {
-        const product = getProduct(target.dataset.enquire);
-        if (!product) return;
-
-        const subject = encodeURIComponent(
-          `Enquiry about ${product.name}`
-        );
-
-        const body = encodeURIComponent(
-          `Hello, I am interested in ${product.name} on KalaSetu.`
-        );
-
-        const email = product.artisanEmail || "";
-        if (email) {
-          window.location.href =
-            `mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`;
-        } else {
-          toast("Artisan contact details are not available yet.");
-        }
-      }
     });
   }
 
@@ -1489,6 +1509,11 @@ function show(view) {
     const personalisationToggle = $("#personalisation");
     if (personalisationToggle) {
       personalisationToggle.checked = state.personalisation;
+    }
+
+    const savedInterest = localStorage.getItem(STORAGE.interest);
+    if ($("#interest") && savedInterest) {
+      $("#interest").value = savedInterest;
     }
 
     // Right-rail "Share a product" button — share the first featured product if available

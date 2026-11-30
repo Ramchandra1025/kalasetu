@@ -37,31 +37,11 @@ EXPECTED_SERVICES = [
     "waste",
     "anomaly",
     "nlp",
-    "ocr",
     "voice",
     "inventory",
     "logistics",
     "sustainability",
-    "digital_product_passport",
 ]
-
-
-def dpp_input():
-
-    return {
-        "product_id": "INTEGRATION_001",
-        "product_name": "Handcrafted Wooden Bowl",
-        "artisan_id": "ART_INT_001",
-        "artisan_name": "Integration Artisan",
-        "craft_category": "wood_craft",
-        "material": "wood",
-        "origin_state": "Karnataka",
-        "origin_district": "Bagalkot",
-        "production_method": "handcrafted",
-        "material_source": "local",
-        "sustainability_score": 84.8,
-        "carbon_impact_kg_co2e": 4.212,
-    }
 
 
 def pricing_input():
@@ -209,7 +189,7 @@ class TestAIIntegration(
             )
 
         print(
-            "Registry contains all 14 integrated AI services."
+            "Registry contains all configured AI services."
         )
 
     def test_registry_health(self):
@@ -413,35 +393,6 @@ class TestAIIntegration(
             "Inventory adapter test passed."
         )
 
-    def test_dpp(self):
-
-        registry = AIServiceRegistry()
-
-        result = registry.get(
-            "digital_product_passport"
-        ).predict(
-            dpp_input()
-        )
-
-        self.assertTrue(
-            result["success"]
-        )
-
-        self.assertIn(
-            "passport",
-            result["result"],
-        )
-
-        self.assertTrue(
-            result["result"][
-                "verification"
-            ]["verified"]
-        )
-
-        print(
-            "DPP adapter test passed."
-        )
-
     def test_unified_pipeline(self):
 
         pipeline = (
@@ -473,9 +424,6 @@ class TestAIIntegration(
 
                 "inventory":
                     inventory_input(),
-
-                "digital_product_passport":
-                    dpp_input(),
             }
         )
 
@@ -489,7 +437,7 @@ class TestAIIntegration(
                     "modules_completed"
                 ]
             ),
-            9,
+            8,
         )
 
         print(

@@ -20,18 +20,22 @@
 <nav>
 <button class="nav active" data-view="home"><i aria-hidden="true">⌂</i> <span>Home</span></button>
 <button class="nav" data-view="shop"><i aria-hidden="true">▦</i> <span>Shop by Category</span></button>
-<button class="nav" data-view="recommendations"><i aria-hidden="true">✧</i> <span>Recommendations</span></button>
 <button class="nav" data-view="wishlist"><i aria-hidden="true">♡</i> <span>Wishlist</span><em id="wishCount">0</em></button>
-<button class="nav" data-view="shared"><i aria-hidden="true">↗</i> <span>Shared Items</span></button>
 </nav>
 <p class="nav-label">Account</p>
 <nav>
 <button class="nav" data-view="orders"><i aria-hidden="true">▤</i> <span>My Orders</span></button>
 <button class="nav" data-view="tracking"><i aria-hidden="true">◉</i> <span>Track Order</span></button>
-<button class="nav" data-view="messages"><i aria-hidden="true">▱</i> <span>Messages</span></button>
 <button class="nav" data-view="profile"><i aria-hidden="true">♙</i> <span>Profile</span></button>
-<button class="nav" data-view="settings"><i aria-hidden="true">⚙</i> <span>Settings</span></button>
 </nav>
+<details class="nav-more">
+  <summary>More options</summary>
+  <nav aria-label="More buyer options">
+    <button class="nav" data-view="recommendations"><i aria-hidden="true">✧</i> <span>For you</span></button>
+    <button class="nav" data-view="shared"><i aria-hidden="true">↗</i> <span>Shared items</span></button>
+    <button class="nav" data-view="settings"><i aria-hidden="true">⚙</i> <span>Settings</span></button>
+  </nav>
+</details>
 <div class="sidebar-quote"><span aria-hidden="true">❧</span><p>Supporting artisans<br>builds a more<br>sustainable tomorrow.</p></div>
 </aside>
 <div class="scrim" id="scrim" aria-hidden="true"></div>
@@ -60,12 +64,21 @@
 <div class="hero-media" aria-hidden="true"><img src="/assets/images/hero-crafts.jpg" alt=""></div>
 </div>
 
+<section class="buyer-journey" aria-label="Shopping journey">
+  <div class="buyer-journey-heading"><span class="kicker">A SIMPLE WAY TO SHOP</span><span>From discovery to delivery updates</span></div>
+  <div class="buyer-journey-steps">
+    <button type="button" data-view="shop"><span>01</span><b>Discover a craft</b><i aria-hidden="true">→</i></button>
+    <button type="button" data-view="cart"><span>02</span><b>Review your bag</b><i aria-hidden="true">→</i></button>
+    <button type="button" data-view="orders"><span>03</span><b>Follow your order</b><i aria-hidden="true">↗</i></button>
+  </div>
+</section>
+
 <div class="section-head compact"><div><p class="kicker">Browse</p><h2>Shop by craft</h2></div></div>
 <div class="categories" id="categories"></div>
 
 <section class="section"><div class="section-head"><div><p class="kicker">Curated</p><h2>Featured products</h2><p>Thoughtfully made, ready to discover</p></div><button class="link" data-view="shop">View all →</button></div><div class="products" id="featured"></div></section>
 
-<section class="section ai-band"><div class="section-head"><div><p class="kicker">✧ AI-powered</p><h2>Recommended for you</h2><p>Based on your interests and recent activity on this device</p></div><button class="link" data-view="recommendations">View all →</button></div><div class="products" id="recommended"></div></section>
+<section class="section ai-band"><div class="section-head"><div><p class="kicker">Picked from your activity</p><h2>More crafts to discover</h2><p>Based on products you viewed, saved or added to your bag on this device</p></div><button class="link" data-view="recommendations">View all →</button></div><div class="products" id="recommended"></div></section>
 
 <section class="section"><div class="section-head"><div><p class="kicker">Collections</p><h2>Explore by collection</h2><p>Find a craft that speaks to you</p></div></div><div class="collections" id="collections"></div></section>
 
@@ -87,19 +100,17 @@
 
 <section class="view hidden" id="recommendationsView"><div class="notice"><i aria-hidden="true">✧</i> <span><b>Your craft discovery feed</b><small>Recommendations use your activity on this device. Full personalisation will be connected to the backend.</small></span></div><div class="products" id="allRecommended"></div></section>
 
-<section class="view hidden" id="messagesView"><div class="panel"><p class="kicker">Inbox</p><h1>Messages &amp; enquiries</h1><p>Artisan conversations will appear here after the enquiry service is connected.</p><p class="empty">No conversations yet. Open a product and select Enquire.</p></div></section>
-
 <section class="view hidden" id="profileView">
   <div class="panel buyer-profile-panel">
     <p class="kicker">Account</p>
     <h1>Buyer profile</h1>
-    <p>Manage your buyer details and interests.</p>
+    <p>Your sign-in details come from your account. Save a craft preference for this browser.</p>
     <form id="profileForm" class="profile-form">
-      <label>Full name<input id="name" placeholder="Your name"></label>
-      <label>Email<input id="email" type="email" placeholder="you@example.com"></label>
+      <label>Full name<input id="name" placeholder="Your name" readonly></label>
+      <label>Email<input id="email" type="email" placeholder="you@example.com" readonly></label>
       <label>Preferred craft<select id="interest"><option value="">Choose an interest</option><option>Textiles</option><option>Pottery</option><option>Wood Craft</option><option>Metal Craft</option><option>Jewellery</option></select></label>
       <div class="profile-actions">
-        <button class="primary" type="submit">Save profile</button>
+        <button class="primary" type="submit">Save preference</button>
         <button class="outline logout-button" id="logoutButton" type="button">Log out</button>
       </div>
     </form>
@@ -127,7 +138,7 @@
 
 <aside class="rightbar" aria-label="Shortcuts">
 <section class="rail-card"><div class="rail-head"><i aria-hidden="true">◇</i> <b>Your orders</b><button class="link" data-view="orders">View all →</button></div><p class="rail-empty">Your latest order status will appear here once you place an order.</p><button class="outline full" data-view="tracking">Track an order</button></section>
-<section class="rail-card"><div class="rail-head"><i aria-hidden="true">◇</i> <b>Quick actions</b></div><button class="quick" data-view="tracking">◉ <span>Track order</span></button><button class="quick" data-view="wishlist">♡ <span>View wishlist</span></button><button class="quick" id="shareFeatured">↗ <span>Share a product</span></button><button class="quick" data-view="messages">☏ <span>Contact support</span></button></section>
+<section class="rail-card"><div class="rail-head"><i aria-hidden="true">◇</i> <b>Quick actions</b></div><button class="quick" data-view="shop">▦ <span>Browse crafts</span></button><button class="quick" data-view="wishlist">♡ <span>View wishlist</span></button><button class="quick" id="shareFeatured">↗ <span>Share a product</span></button></section>
 <section class="artisan-card"><div><small>Behind every creation</small><h2>Meet the artisan</h2><p>Every product carries a story, a skill and a dream.</p><button class="outline" data-view="shop">Explore crafts →</button></div></section>
 <section class="rail-card trust"><h3>Why KalaSetu?</h3><p>♡ <span><b>Authentic handmade products</b><small>Work listed by artisans</small></span></p><p>✧ <span><b>Artisan-first marketplace</b><small>Support craft communities</small></span></p><p>▣ <span><b>Order transparency</b><small>Status updates in one place</small></span></p><p>↻ <span><b>Helpful support</b><small>Help when you need it</small></span></p></section>
 </aside>

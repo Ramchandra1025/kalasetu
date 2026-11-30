@@ -428,63 +428,6 @@ class NLPService(AIService):
 
 
 # ============================================================
-# MODEL 10 — OCR
-# ============================================================
-
-class OCRService(AIService):
-
-    service_name = "ocr"
-    model_name = "Tesseract OCR"
-    model_version = "1.0.0"
-
-    def predict(self, data: Dict[str, Any]):
-
-        self.require_fields(
-            data,
-            ["image_path"],
-        )
-
-        image_path = Path(
-            data["image_path"]
-        )
-
-        if not image_path.exists():
-            raise AIInputError(
-                f"Image not found: {image_path}"
-            )
-
-        try:
-            image = Image.open(
-                image_path
-            )
-        except Exception as exc:
-            raise AIInputError(
-                f"Unable to open image: {exc}"
-            )
-
-        from ai.ocr.model import (
-            OCRModel,
-        )
-
-        model = OCRModel()
-
-        result = model.predict(
-            image
-        )
-
-        result["image_path"] = str(
-            image_path
-        )
-
-        return self.success(
-            result,
-            service_name=self.service_name,
-            model_name=self.model_name,
-            model_version=self.model_version,
-        )
-
-
-# ============================================================
 # MODEL 11 — VOICE
 # ============================================================
 

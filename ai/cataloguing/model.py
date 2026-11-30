@@ -141,7 +141,6 @@ class CataloguingModel(nn.Module):
         """
         Extract the shared EfficientNet feature representation.
         Useful later for:
-            - craft verification
             - similarity search
             - buyer recommendation
             - product embeddings

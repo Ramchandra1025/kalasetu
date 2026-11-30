@@ -220,46 +220,6 @@
       }
     }
   },
-  "ocr": {
-    "status": "PASS",
-    "elapsed_seconds": 0.332,
-    "response": {
-      "success": true,
-      "service": "ocr",
-      "model": "Tesseract OCR",
-      "model_version": "1.0.0",
-      "result": {
-        "text": "Handcrafted wooden wall decoration made by traditional artisat",
-        "cleaned_text": "Handcrafted wooden wall decoration made by traditional artisat",
-        "confidence": 91.0,
-        "confidence_level": "HIGH",
-        "keywords": [
-          "handcrafted",
-          "wooden",
-          "wall",
-          "decoration",
-          "traditional",
-          "artisat"
-        ],
-        "detected_category": "wood_craft",
-        "category_confidence": 100.0,
-        "detected_materials": [
-          "wood",
-          "wooden"
-        ],
-        "craft_terms": [
-          "handcrafted",
-          "craft",
-          "traditional"
-        ],
-        "model": "Tesseract OCR",
-        "model_version": "1.0.0",
-        "research_valid": false,
-        "note": "Prototype OCR intelligence using synthetic evaluation data. Research validity requires a representative real-world OCR dataset.",
-        "image_path": "E:\\kalasetu\\ml\\datasets\\ocr\\images\\OCR001.png"
-      }
-    }
-  },
   "inventory": {
     "status": "PASS",
     "elapsed_seconds": 0.048,
