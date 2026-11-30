@@ -1,0 +1,255 @@
+KALASETU TECHNICAL AUDIT
+Project: AI-Powered Market Intelligence & Digital Linkage Platform for Indian Artisans
+Audit snapshot: 15 November 2026
+
+Audit scope and integrity
+
+The local checkout at E:\kalasetu was inspected directly, including application routes, frontend integrations, AI module code, training/prediction/evaluation code, datasets, local model artifacts, dependencies, documentation, and Git state. The repository's remote description was not treated as evidence of implementation. The audit was read-only: no training, test suite, or application execution was performed.
+
+Pre-existing Git changes were present and preserved: ml/models/pricing/model_metadata.json and research/results/pricing/training_result.json were modified; ml/models/pricing/fair_pricing_model.joblib and research/experiments/pricing/model_comparison.json were untracked. The latter comparison is referenced as a current local experiment artifact, not a reproducible new result. A warning that .pytest_cache could not be opened was emitted by Git status. No project files or artifacts were changed by this audit.
+
+1. Executive technical finding
+
+KalaSetu is a Flask, browser-based marketplace prototype with Supabase integration and a sizeable set of AI-labelled modules. It includes a mix of trained estimators, pretrained feature extractors, external recognition services, deterministic scoring rules, optimization, and planned/unwired tools. The majority of the local data are synthetic; there is no credible real-world model validation in the checkout. Several implemented prototypes return outputs, but this does not establish that those outputs are accurate or useful for artisan decisions.
+
+The most developed fitted models are an EfficientNet-B0 multi-head image classifier and tree-based regressors/detectors trained on tiny synthetic examples. A current pricing comparison is recorded but uses only four validation records and has no sealed v2 test report. The cataloguing validation is only about two images and has no saved held-out test report. Demand's saved synthetic evaluation has six records and an older model-version label. Inventory live service still loads a legacy classifier despite newer training safeguards that reject the leaked target. The project should be presented as an early prototype and research framework, not as a validated production AI platform.
+
+2. Repository and application inventory
+
+| Area | Evidence / path | Finding |
+|---|---|---|
+| Frontend | frontend/index.html, frontend/js/, frontend/css/ | HTML/CSS/JavaScript user experience and artisan workbench |
+| Backend | backend/app.py, backend/routes/ | Flask application; registers auth, artisan, AI, enquiry, catalogue and order routes; serves frontend assets |
+| Data access | backend services; Supabase client usage | Supabase/PostgreSQL is accessed through REST/client configuration; database/schema.sql and database/seed.py are empty |
+| AI packages | ai/<module>/, backend/ai/ | Fifteen module directories, with varying maturity and actual integration |
+| Models and data | ml/models/, ml/datasets/, research/ | Local weights, generated fixture datasets, training reports and experiments |
+| Dependencies | backend/requirements.txt | Flask, dotenv, Supabase, requests, argon2, CORS, numpy, pandas, sklearn, XGBoost, CatBoost among listed dependencies |
+| Runtime dependency gap | backend/ai/model_services.py imports | Imports pandas and PIL at module load; computer vision/voice/solver modules also require packages or binaries such as torch/torchvision, Pillow, OpenCV, pytesseract/Tesseract, SpeechRecognition, langdetect and OR-Tools, which are not all in backend/requirements.txt |
+
+The backend signs Flask sessions and uses a Supabase service role. AI routes expose /api/ai/health, /api/ai/services, /api/ai/dpp, /api/ai/pricing, and /api/ai/pipeline. No authentication guard was found on these AI route definitions; this should be reviewed against deployment policy and data access. Artisan image analysis is separately gated through require_artisan. This is a source review, not a penetration test.
+
+3. Feature inventory and integration status
+
+| Feature | Actual implementation | Application status |
+|---|---|---|
+| Artisan/buyer marketplace workflows | Flask routes, Supabase-backed data access, frontend forms/pages | Implemented prototype |
+| Image-based cataloguing | EfficientNet-B0 predicts category, material, color; artisan upload endpoint calls it | Integrated at backend artisan image-analysis endpoint; the separate AI workbench vision card is marked pending |
+| Price estimate | Current XGBRegressor pipeline; service and API | Integrated and exposed in artisan dashboard/workbench; input scale/category mismatch risk |
+| Demand estimate | XGBRegressor trained on synthetic tabular data | Integrated service/workbench; no real temporal forecasting evidence |
+| Market insight | Weighted deterministic score | Integrated; competition direction and data provenance need review |
+| Buyer/product recommendation | Weighted deterministic match rules | Integrated; not trained personalization or collaborative filtering |
+| Waste reuse suggestions | Weighted rule score and fixed material options/value factors | Integrated prototype; UI score inputs use incompatible scales |
+| Sustainability estimate | Weighted rules plus hand-coded material/energy/transport factors | Integrated prototype; not lifecycle assessment |
+| Digital Product Passport (DPP) | Completeness score, canonical JSON hash, QR payload | Integrated; hash is not issuer authentication or blockchain |
+| Anomaly detection | IsolationForest plus local risk mapping | Backend service registered; workbench card pending |
+| NLP | TF-IDF lexical feature extraction and keyword/rule logic | Backend service registered; workbench card pending; not semantic embeddings |
+| OCR | External Tesseract through pytesseract/OpenCV preprocessing | Backend service registered; workbench card pending |
+| Voice intent | SpeechRecognition to Google Speech Recognition, then language/keyword rules | Backend service registered; workbench card pending; external service dependency |
+| Inventory intelligence | Legacy XGBClassifier model loaded in backend service | Service/workbench active, but stale/leakage-prone model conflicts with newer safe training contract |
+| Logistics | OR-Tools route optimization over synthetic CSV coordinates | Service registered; backend adapter reads synthetic CSV rather than normal request inputs; UI pending |
+| Image verification | Pretrained ImageNet feature encoder and cosine matching | Experimental/unintegrated; no pairs dataset; predict.py empty; no measured performance |
+| AI poster/advert generation | No generator or external generation call found in the frontend workbench | Planned/pending |
+| Product AI orchestration | backend/services/product_ai_service.py orchestrates analysis services | Code exists but no callers found in repository search; not integrated into observed request flow |
+
+Frontend input defects found in frontend/js/artisan/artisan-ai-tools.js: pricing demand_score 0.7 and complexity_score 0.6 are passed to code expecting 0-100-like scores; market values around 0.1-0.8 conflict with 0-100 scoring; recommendation demand 0.7 conflicts with 0-100; waste condition/compatibility/demand/processing values around 0.3-0.8 conflict with 0-100. Sustainability UI strings such as "Recyclable cardboard" and "yes" do not match lookup keys such as paper/recycled/local/regional, causing fallback scoring. Pricing category "Handicrafts" is not among training labels and becomes an all-zero one-hot category because unknowns are ignored. These can create plausible-looking but materially wrong results.
+
+4. AI module inventory
+
+Status meanings: Integrated means connected to an observed application path, not independently validated. Experimental means a prototype/evaluation artifact exists. Pending means no observed UI/runtime integration. "Performance has not yet been empirically established." is used where no valid independent result exists.
+
+| Module and paths | Algorithm, input and output | Training / inference and preprocessing | Integration, evaluation, status |
+|---|---|---|---|
+| Cataloguing: ai/cataloguing/, ml/datasets/cataloguing/, ml/models/cataloguing/ | torchvision EfficientNet-B0 backbone with three linear heads for category, material, color; RGB image in, three class outputs | ImageNet pretrained weights; classifier replaced; input 224x224, ImageNet normalization; train augmentation flip p=.5, rotate +/-10 degrees, ColorJitter .2; summed cross-entropy; AdamW lr 1e-4, weight decay 1e-4, batch 4, 10 epochs | Endpoint integrated. Checkpoint best_model.pth and label_maps.json. 12 synthetic images; saved val acc category 0, material 1, color 0 across about two validation items. No saved held-out test report. Performance has not yet been empirically established. |
+| Pricing: ai/pricing/, ml/datasets/pricing/, ml/models/pricing/ | sklearn preprocessing Pipeline + XGBRegressor; engineered numeric/categorical product/cost features to fair_price | Numeric median imputation; categorical most-frequent imputation and OneHotEncoder(handle_unknown=ignore); 11 engineered columns; XGB objective reg:squarederror, 250 estimators, depth 3, lr .03, subsample/colsample .85, min_child_weight 2, alpha .05, lambda 3. Current 30-row synthetic set, split 21/4/5 | Integrated API/dashboard. Current v2 candidate comparison on four validation rows: XGB MAE 201.226, RMSE 233.046, R2 .9381, MAPE 5.860%; RF MAE 214.351, RMSE 228.050, R2 .9407, MAPE 5.758%; CatBoost MAE 370.689, RMSE 438.088, R2 .7811, MAPE 9.191%; cost+direct-cost baseline MAE 750, RMSE 758.288, R2 .3443, MAPE 21.306%. Four validation cases are insufficient for model selection; v2 reserved test not reported. Current model family XGBoost. |
+| Demand: ai/demand/, ml/datasets/demand/, ml/models/demand/ | XGBRegressor, numeric and one-hot categorical features, future_demand output | Current configuration 300 trees, depth 6, lr .05, subsample/colsample .8; synthetic 40 rows, random 28/6/6 seed 42 | Service/workbench integrated. Historical six-row synthetic test artifact: MAE 1.5935, RMSE 2.3095, R2 .96139, MAPE 1.641%, marked research_valid false. Artifact says model v1.0 while current code reports v1.1. No actual chronological series; not a forecast validation. |
+| Market: ai/market/, ml/datasets/market/ | Deterministic weighted opportunity score; demand .30, price opportunity .20, growth .15, regional fit .15, seasonality .10, competition .10; clamp 0-100; high >=75, medium >=50 | No fitting; weighted input score | Integrated. 24 synthetic scenarios; output average 80.05, 19 high, 5 medium. Distribution only. Competition contributes positively despite text describing competition pressure, so direction is internally inconsistent. |
+| Recommendation: ai/recommendation/, ml/datasets/recommendation/ | Deterministic weighted buyer-product score: category .25, material .15, budget .20, location .10, history .15, demand relevance .10, product fit .05 | Exact category/material matches 100 else 0; budget rules; same region 100/other 50; history=.6 category+.4 material; demand is clamped; product-fit repeats demand. Sorts by score and emits rule labels | Integrated. 24 synthetic pairs; expected_match not used for fitting/evaluation; saved average 62.878 and 10 high/14 low are descriptive outputs, not ranking metrics. No collaborative filtering or learned personalization. |
+| Waste: ai/waste/, ml/datasets/waste/ | Deterministic weighted reuse score: material .25, quantity .15, condition .15, compatibility .20, demand .10, processing .15; fixed material suggestions and hand-entered value/kg multipliers | No learned model; clamp/threshold rules | Integrated prototype. 24 synthetic rows; expected_reuse_value not calibrated/evaluated. Workbench score-scale mismatch. |
+| Anomaly: ai/anomaly/, ml/datasets/anomaly/, ml/models/anomaly/ | scikit-learn IsolationForest; synthetic activity features, normal/anomaly label; local 0-100 risk from decision score | 300 estimators, contamination .1, max_samples auto, random_state 42; current code uses stratified 25% holdout and trains on normal training records | Service integrated, workbench pending. Old artifact evaluates all 30 rows, flags 3 and lists average risk 47.25; not held-out fraud evaluation. The mapped score is not a calibrated fraud probability. |
+| NLP: ai/nlp/, ml/datasets/nlp/ | TF-IDF (unigrams/bigrams) lexical vectorization plus hand-coded keywords for category/description quality | max_features 5000, min_df 1, max_df .95, English stop words; 24 synthetic descriptions, vocabulary 208 | Backend service integrated, workbench pending. Reported 100% synthetic category accuracy is not independent learned classification; no semantic embedding. |
+| OCR: ai/ocr/, ml/datasets/ocr/ | External Tesseract OCR, pytesseract wrapper, OpenCV cleanup and keyword category postprocess | Resize width 1600, grayscale, 3x3 Gaussian blur, adaptive Gaussian threshold block 31/C 11, English, PSM 6, OEM 3; external binary expected at C:\Program Files\Tesseract-OCR\tesseract.exe | Service integrated, workbench pending. Eight controlled synthetic English PNGs; recorded category accuracy 87.5%, OCR confidence 95.26, text similarity 97.22; pipeline-only result, not field accuracy. |
+| Voice: ai/voice/ | SpeechRecognition calls Google Speech Recognition (default en-IN); langdetect and keyword/rule intent | No locally trained acoustic model; train script saves configuration only; no audio set | Backend service integrated, workbench pending. Eight controlled text examples for intent/language do not evaluate audio recognition. External network and privacy dependence. |
+| Inventory: ai/inventory/, ml/datasets/inventory/, ml/models/inventory/ | Legacy XGBClassifier outputs status/confidence in backend service; current predict.py uses deterministic reorder-point policy | Dataset lacks valid stockout_within_7d outcome; new train.py intentionally blocks training without it and avoids leakage | Service/workbench active but model integration is stale: backend still loads legacy classifier. Historical accuracy 1.0 on 30 rows is based on labels derived from current stock coverage/same records and is invalid evidence. evaluate.py imports create_inventory_label from train.py, which no longer defines it, so evaluator is broken. |
+| Logistics: ai/logistics/, ml/datasets/logistics/ | KMeans clusters 20 synthetic Bengaluru coordinates, k=2; OR-Tools VRP minimizes rounded Haversine distances under vehicle capacity | PATH_CHEAPEST_ARC + GUIDED_LOCAL_SEARCH, 5-second limit, four vehicles, capacity 10; KMeans labels are not used by route optimization | Service registered, UI pending; adapter reads a fixed synthetic CSV and ignores ordinary input fields. Historical 20-point result: four routes, 111.973 km, route_valid true. No road-network/time evidence. |
+| Sustainability: ai/sustainability/, ml/datasets/sustainability/ | Deterministic weighted score; material .25, waste .15, energy .15, packaging .10, transport .15, recyclability .10, local .10; hand-coded carbon estimate | Dummy model object only saves metadata. Carbon estimate combines material mass x hand-coded factor, energy x .7, distance x .00015. No verified life-cycle factors | Integrated prototype. 30 synthetic rows, mean score 77.98, estimated 7.781 kg CO2e. Neither metric is verified LCA or measured impact. UI value strings mismatch lookup keys. |
+| DPP: ai/dpp/, ml/datasets/dpp/ | Structured passport, weighted completeness, canonical JSON SHA-256; QR payload includes identifier/hash | Completeness weights identity .20, artisan .15, craft .15, origin .15, production .15, sustainability .20; verification recomputes digest excluding integrity block. Joblib contains metadata, not learned model weights | Integrated. 30 synthetic records all completeness 100 and 30 self-hash checks pass. This proves self-consistency only, not authenticity, source truth, signatures, or blockchain. |
+| Verification: ai/verification/, ml/datasets/verification/ | Pretrained ImageNet EfficientNet-B0 used as fixed 1280-dimensional feature encoder; normalized features compared with cosine similarity; initial threshold .75 | No fine-tuning. predict.py is empty; evaluate_pairs.py expects missing pairs.csv | Not in service registry; frontend pending. No valid pair dataset/evaluation. Performance has not yet been empirically established. |
+
+5. Mathematical formulations present in code
+
+5.1 Three-head image classifier
+
+For image x, the backbone produces representation h=f_theta(x). Each head k in {category, material, color} produces logits z_k=W_k h+b_k and probabilities p_k=softmax(z_k). The training loss is the sum of the three cross-entropies:
+L = sum_k [-sum_c y_(k,c) log p_(k,c)].
+Here y_(k,c) is the one-hot label for class c for head k. This describes the implemented multi-task training objective; the tiny saved validation is not a performance estimate.
+
+5.2 Tree regression
+
+The XGBoost regressor predicts y_hat(x)=sum_(m=1)^M eta f_m(x), where f_m is a regression tree and eta is learning-rate shrinkage. The active objective is squared error plus the configured tree regularization. A generic form is sum_i (y_i-y_hat_i)^2 + sum_m [gamma T_m + (lambda/2)||w_m||^2 + alpha||w_m||_1], where T_m is the number of leaves and w_m their scores. Exact library objective/regularization flags are in ai/pricing/config.py and ai/demand/config.py; this is not a closed-form linear price equation.
+
+5.3 Local regression metrics
+
+For N cases, MAE=(1/N)sum_i |y_i-y_hat_i|; RMSE=sqrt((1/N)sum_i(y_i-y_hat_i)^2); R2=1-sum_i(y_i-y_hat_i)^2/sum_i(y_i-y_bar)^2; MAPE=(100/N)sum_i |(y_i-y_hat_i)/y_i| when target values are nonzero. Small-N estimates have high uncertainty; R2 can be unstable and MAPE undefined at zero.
+
+5.4 Similarity and anomaly
+
+Verification uses cosine similarity s(a,b)=(a dot b)/(||a|| ||b||) between normalized image feature vectors. A threshold of .75 is an initial rule, not a calibrated acceptance boundary. IsolationForest identifies samples with short average random partition path lengths as easier to isolate; project risk is a local transformation/clamp of the library decision function, not a probability.
+
+5.5 Deterministic scoring
+
+The market module computes S=clamp_0^100(sum_j w_j x_j). Its weights sum to 1; x_j are component scores. Recommendation computes R=.25C+.15M+.20B+.10L+.15H+.10D+.05F, where C/M are exact category/material match scores, B budget fit, L location, H history, D demand relevance and F product fit. The code reuses demand for D and F. Waste and sustainability likewise use explicit weighted sums in their module code. These formulas are manually designed decision rules, not fitted models or calibrated probabilities.
+
+5.6 DPP completeness and integrity
+
+Completeness is the sum of weighted field-presence values, C=sum_j w_j I_j, with the six weights given above and I_j indicating required field completeness. SHA-256 is applied to canonicalized JSON. Recomputing a digest can detect a changed payload when compared with a trusted digest, but an unkeyed hash alone does not authenticate issuer identity.
+
+5.7 Route optimization
+
+The logistics prototype constructs pairwise Haversine distances and passes a capacity-constrained vehicle-routing problem to OR-Tools. The solver is heuristic/search-limited; its synthetic route validity result is not a proof of global optimality. KMeans with k=2 is computed on coordinates but has no effect on the route solution in observed code.
+
+6. Measured evidence, separated by validity
+
+| Module | Recorded result | Evidence interpretation |
+|---|---|---|
+| Pricing v2 | Four-row validation comparison in research/experiments/pricing/model_comparison.json (details above) | Current local synthetic candidate diagnostic only; very small n, no current v2 test evaluation |
+| Pricing older artifact | research/results/pricing/evaluation_results.json: five-row test MAE 113.156, RMSE 153.326, R2 .980831, MAPE 4.086% | Oct. 8, 2026 pre-v2 result; must not be combined with current pipeline or presented as v2 |
+| Demand | Six-row synthetic result: MAE 1.5935, RMSE 2.3095, R2 .96139, MAPE 1.641% | Historical and tiny; artifact model-version label is v1.0 vs current v1.1; not chronological or real-world evidence |
+| Cataloguing | Saved validation: category accuracy 0, material 1.0, color 0, ~2 examples | Demonstrates only that a report exists; unstable and no saved held-out test report |
+| Market/recommendation/waste/sustainability | Distribution or mean outputs described above | Descriptive synthetic rule outputs, no outcome validation |
+| Anomaly | Historical report on all 30 synthetic examples, 3 flagged | Not held-out; no fraud outcome evidence |
+| OCR | 8 controlled examples; 87.5% category accuracy, OCR confidence 95.26, similarity 97.22 | Controlled pipeline check only; not general document OCR accuracy |
+| Inventory | Historical accuracy 1.0 on 30 | Invalid due to target construction/leakage; do not cite as accuracy |
+| Logistics | 20 synthetic points, 4 routes, 111.973 km, route_valid=true | Geometry/constraint smoke result, not road distance or operational efficiency |
+| DPP | 30/30 synthetic self-hash checks; completeness 100 | Self-consistency test, not source or identity verification |
+| Verification / voice real audio / posters | No valid independent evaluation or implementation result | Performance has not yet been empirically established. Poster generation is not implemented. |
+
+7. System architecture and observed execution workflows
+
+Overall flow:
+Browser pages (frontend/index.html, frontend/js, frontend/css)
+  -> Flask app (backend/app.py)
+  -> route groups (auth, artisan, AI, enquiry, catalogue, orders)
+  -> service adapters (backend/ai/model_services.py, backend/services)
+  -> local model code and artifacts (ai/, ml/models/)
+  -> Supabase REST/database for application data; local generated CSVs/artifacts for several AI modules
+  -> JSON response rendered in browser.
+
+Image analysis flow:
+Artisan browser uploads image
+  -> artisan route checks artisan session/role
+  -> image bytes are preprocessed for the cataloguing service
+  -> EfficientNet-B0 checkpoint returns category/material/color outputs
+  -> route formats JSON response for UI.
+
+AI scoring flow:
+Workbench form collects fields
+  -> frontend sends JSON to /api/ai endpoints
+  -> service registry chooses module adapter
+  -> model or deterministic rule computes response
+  -> JSON result is displayed.
+Observed UI scale and category mismatches can distort this workflow. Product AI orchestrator exists but no caller was located.
+
+Training/evaluation flow:
+Repository CSV or image fixture
+  -> module train script performs module-specific preprocessing/split
+  -> model/checkpoint and JSON report are written under ml/models or research
+  -> backend adapter loads artifact at inference.
+There is no common data manifest, immutable split registry, dependency lock, or end-to-end experiment runner. Do not interpret artifacts as reproducible without code, data, environment, and split hashes.
+
+The following Mermaid source describes the observed flows. It is included as plain text so it can be copied into a Mermaid renderer.
+
+Overall application architecture
+flowchart TD
+  Browser[Artisan or buyer browser] --> Frontend[HTML CSS JavaScript]
+  Frontend --> Flask[Flask application]
+  Flask --> Routes[Auth artisan AI enquiry catalogue order routes]
+  Routes --> Adapters[AI service adapters and registry]
+  Adapters --> Models[Local models and deterministic rules]
+  Adapters --> External[External Tesseract and Google speech service]
+  Adapters --> Routing[OR-Tools routing solver]
+  Routes --> Supabase[Supabase PostgreSQL data access]
+  Adapters --> Fixtures[Local generated CSVs and model artifacts]
+  Routes --> Frontend
+
+ML processing workflow
+flowchart TD
+  Input[Image tabular text or voice input] --> Validate[Route validation and preprocessing]
+  Validate --> Dispatch[Service registry dispatch]
+  Dispatch --> Fitted[Fitted estimator or pretrained encoder]
+  Dispatch --> Rules[Hand-coded weighted rules]
+  Dispatch --> External[External OCR or speech recognition]
+  Dispatch --> Solver[Route optimization]
+  Fitted --> Output[JSON result]
+  Rules --> Output
+  External --> Output
+  Solver --> Output
+  Output --> UI[Frontend display]
+
+Dataset preparation workflow
+flowchart TD
+  Fixtures[Local generated CSVs and image examples] --> Module[Module-specific loader]
+  Module --> Transform[Module-specific encoding or image preprocessing]
+  Transform --> Split[Module-specific random or grouped split]
+  Split --> TrainData[Training subset]
+  Split --> Validation[Validation subset]
+  Split --> TestData[Test subset where implemented]
+  TrainData --> Fit[Fit or execute rules]
+  Validation --> Tune[Module evaluation or candidate comparison]
+  TestData --> Report[Saved test report when available]
+  Tune --> Artifacts[Model artifact or JSON report]
+  Report --> Artifacts
+
+Training and prediction workflow
+flowchart TD
+  Source[Dataset and configuration] --> Training[Training script]
+  Training --> Checkpoint[Model checkpoint or metadata]
+  Checkpoint --> Adapter[Backend adapter loads artifact]
+  Request[Frontend request] --> Adapter
+  Adapter --> Preprocess[Inference preprocessing]
+  Preprocess --> Predict[Model prediction or rule computation]
+  Predict --> Response[JSON response]
+  Response --> User[User interface]
+
+User interaction workflow
+flowchart TD
+  User[Artisan or buyer] --> Page[Open marketplace or workbench]
+  Page --> Form[Enter product data or upload image]
+  Form --> Submit[Submit to Flask route]
+  Submit --> Auth{Route authorization}
+  Auth -->|Authorized artisan image route| Analyze[Run cataloguing analysis]
+  Auth -->|Other AI route observed without guard| Service[Run requested AI service]
+  Analyze --> Result[Return result JSON]
+  Service --> Result
+  Result --> Review[User reviews or edits result]
+  Review --> Save[Existing marketplace workflow may save application data]
+
+8. Research comparison and benchmark boundaries
+
+The cited EfficientNet paper and torchvision ImageNet-1K weights, XGBoost, CatBoost, Random Forest, IsolationForest, Tesseract, OR-Tools, and NIST hash standard establish method context only. The Torchvision B0 page reports 77.692% top-1 and 93.532% top-5 on ImageNet-1K; those numbers do not estimate category/material/color accuracy on 12 local craft images. The artisan digitization sources are qualitative/industry context, not ML benchmarks. No cited benchmark uses a comparable KalaSetu dataset/protocol. Therefore no direct accuracy ranking against those published works is justified.
+
+9. Key risks and gaps
+
+- Synthetic, tiny data prevent claims about real-world pricing, demand, artisan representation, buyer utility, or authenticity.
+- Current frontend score scales and categorical labels do not consistently match backend rules/trained encoders.
+- Inventory inference uses legacy leakage-prone model despite safer current training code; its evaluator is broken.
+- Cataloguing lacks a saved held-out evaluation, and its label distribution is inadequate.
+- Pricing v2 has no sealed test result; current candidate choice is based on four validation rows.
+- Demand labels and split do not constitute time-series forecasting.
+- AI runtime dependencies are incomplete in requirements.txt for all service adapters; app import may fail when optional dependencies are loaded eagerly.
+- AI APIs have no visible route guard; review authorization, rate limiting and exposure to resource-intensive inference.
+- database/schema.sql and database/seed.py are empty; deployment/database contract is not reproducible from those files.
+- OCR and voice rely on external runtime/software/network services. Voice passes speech to Google's API.
+- Rule scores lack calibration and some inputs have misleading units or mismatched labels.
+- Hash-only passport is integrity checking, not verifiable identity or provenance.
+- Logistics has no real road network or time windows; route optimizer uses generated coordinates.
+- No trained poster-generation path, no verified-image pairs, no audio training set, and no common experiment manifest.
+
+10. Recommended minimum next work
+
+Use experiment_plan.txt for the full protocol. Immediate priorities are: (1) correct frontend/backend input scales and unit validation; (2) disable the inventory legacy classifier until valid outcome labels exist; (3) fix the inventory evaluator; (4) freeze a real, consented dataset and grouped/time split; (5) evaluate the current pricing version on a sealed independent test; (6) establish real cataloguing and demand benchmarks; (7) pin and declare every runtime dependency; (8) add experiment manifests and traceable model/data versions; (9) secure and load-test API routes before deployment. None of these future actions were performed as part of this audit.
+
+11. Selected references
+
+See reference.txt / references.txt and reference_verification.txt for verified source metadata. Key references: [2], [3] artisan digitization context; [4], [5] EfficientNet and official ImageNet weights; [6]-[8] implemented pricing candidates; [9] Isolation Forest; [10], [11] Tesseract and TF-IDF; [12], [13] routing; [14] SHA-256; [15] metrics.
+
+END OF TECHNICAL AUDIT

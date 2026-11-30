@@ -1,0 +1,186 @@
+{
+  "experiment": "fair_pricing_candidate_comparison_v2",
+  "created_at": "2026-11-14T08:47:16.850210+00:00",
+  "dataset_file": "E:\\kalasetu\\ml\\datasets\\pricing\\pricing.csv",
+  "dataset_rows": 30,
+  "split_sizes": {
+    "train": 21,
+    "validation": 4,
+    "test_reserved": 5
+  },
+  "random_seed": 42,
+  "candidates": {
+    "xgboost": {
+      "status": "trained",
+      "validation_metrics": {
+        "mae": 201.22613525390625,
+        "rmse": 233.04577798035294,
+        "r2": 0.9380637666321107,
+        "mape": 5.860424839408166
+      }
+    },
+    "random_forest": {
+      "status": "trained",
+      "validation_metrics": {
+        "mae": 214.35148809523787,
+        "rmse": 228.04958387981654,
+        "r2": 0.9406909619868767,
+        "mape": 5.757817521261526
+      }
+    },
+    "catboost": {
+      "status": "trained",
+      "validation_metrics": {
+        "mae": 370.68919635107716,
+        "rmse": 438.0876329384985,
+        "r2": 0.7811309774669632,
+        "mape": 9.190830705605554
+      }
+    },
+    "cost_plus_direct_cost": {
+      "status": "baseline",
+      "validation_metrics": {
+        "mae": 750.0,
+        "rmse": 758.287544405155,
+        "r2": 0.34426229508196726,
+        "mape": 21.30625374868796
+      },
+      "note": "Direct material + labour cost only; excludes overhead and margin."
+    }
+  },
+  "active_model": "xgboost",
+  "selection_policy": "XGBoost remains active during pipeline upgrade. Validation on the current 30-row synthetic dataset is too small for reliable model selection.",
+  "feature_importance": [
+    {
+      "feature": "numeric__production_hours",
+      "importance": 0.3757117986679077
+    },
+    {
+      "feature": "numeric__material_cost",
+      "importance": 0.20899026095867157
+    },
+    {
+      "feature": "numeric__complexity_score",
+      "importance": 0.14242106676101685
+    },
+    {
+      "feature": "numeric__labor_cost",
+      "importance": 0.11718827486038208
+    },
+    {
+      "feature": "numeric__labor_cost_ratio",
+      "importance": 0.03772798553109169
+    },
+    {
+      "feature": "numeric__total_cost",
+      "importance": 0.033769913017749786
+    },
+    {
+      "feature": "numeric__demand_score",
+      "importance": 0.02706792764365673
+    },
+    {
+      "feature": "numeric__demand_normalized",
+      "importance": 0.020712705329060555
+    },
+    {
+      "feature": "numeric__material_cost_per_size",
+      "importance": 0.01810409128665924
+    },
+    {
+      "feature": "numeric__size_cm",
+      "importance": 0.0069942292757332325
+    },
+    {
+      "feature": "numeric__labor_material_ratio",
+      "importance": 0.004742920398712158
+    },
+    {
+      "feature": "numeric__log_size",
+      "importance": 0.0021648602560162544
+    },
+    {
+      "feature": "categorical__region_karnataka",
+      "importance": 0.00110166787635535
+    },
+    {
+      "feature": "categorical__region_maharashtra",
+      "importance": 0.0006788979517295957
+    },
+    {
+      "feature": "numeric__demand_complexity",
+      "importance": 0.0005034116329625249
+    },
+    {
+      "feature": "categorical__craft_category_wood_craft",
+      "importance": 0.0004999825032427907
+    },
+    {
+      "feature": "numeric__production_complexity",
+      "importance": 0.0004896314349025488
+    },
+    {
+      "feature": "numeric__hours_per_size",
+      "importance": 0.00030271842842921615
+    },
+    {
+      "feature": "numeric__labor_cost_per_hour",
+      "importance": 0.0002845107519533485
+    },
+    {
+      "feature": "categorical__material_wood",
+      "importance": 0.00025670789182186127
+    },
+    {
+      "feature": "categorical__region_kerala",
+      "importance": 0.0001988078438444063
+    },
+    {
+      "feature": "categorical__region_west bengal",
+      "importance": 6.79396980558522e-05
+    },
+    {
+      "feature": "categorical__region_rajasthan",
+      "importance": 1.9627903384389356e-05
+    },
+    {
+      "feature": "numeric__material_cost_ratio",
+      "importance": 0.0
+    },
+    {
+      "feature": "categorical__craft_category_metal_craft",
+      "importance": 0.0
+    },
+    {
+      "feature": "categorical__craft_category_pottery",
+      "importance": 0.0
+    },
+    {
+      "feature": "categorical__craft_category_textile",
+      "importance": 0.0
+    },
+    {
+      "feature": "categorical__material_clay",
+      "importance": 0.0
+    },
+    {
+      "feature": "categorical__material_cotton",
+      "importance": 0.0
+    },
+    {
+      "feature": "categorical__material_metal",
+      "importance": 0.0
+    },
+    {
+      "feature": "categorical__region_gujarat",
+      "importance": 0.0
+    },
+    {
+      "feature": "categorical__region_tamil nadu",
+      "importance": 0.0
+    }
+  ],
+  "data_type": "synthetic_pipeline_testing_data",
+  "research_valid": false,
+  "warning": "Synthetic pipeline-testing data only; do not report these metrics as research evidence."
+}

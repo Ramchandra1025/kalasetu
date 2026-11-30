@@ -6,6 +6,21 @@
 // Registration -> Email OTP -> Login -> Correct Dashboard
 // ============================================================
 
+// The application API and session cookie are same-origin. If a local static
+// server is used, send the page to Flask instead of posting API calls back to
+// a server that only serves files. Flask runs on port 5000 in this project.
+const isLocalStaticServer =
+    ["localhost", "127.0.0.1", "::1", "[::1]"].includes(window.location.hostname) &&
+    window.location.port !== "5000";
+
+if (isLocalStaticServer) {
+    const flaskPath = window.location.pathname.replace(/^\/frontend(?=\/)/, "") || "/";
+    const flaskUrl = new URL(flaskPath, "http://127.0.0.1:5000");
+    flaskUrl.search = window.location.search;
+    flaskUrl.hash = window.location.hash;
+    window.location.replace(flaskUrl.href);
+}
+
 const API_BASE = `${window.location.origin}/api/auth`;
 
 
@@ -191,12 +206,12 @@ if (registerForm) {
                 "verification_account_type",
                 accountType
             );
-
-            showMessage(
-                message,
-                "Account created. Redirecting to email verification...",
-                "success"
+            sessionStorage.setItem(
+                "verification_email_sent",
+                String(data.verification_email_sent !== false)
             );
+
+            showMessage(message, data.message || "Account saved. Opening email verification...", "success");
 
             window.location.href = "verify-email.html";
         } catch (error) {
@@ -223,6 +238,7 @@ const verifyForm = document.getElementById("verifyForm");
 
 if (verifyForm) {
     const email = sessionStorage.getItem("verification_email");
+    const emailWasSent = sessionStorage.getItem("verification_email_sent") !== "false";
     const emailText = document.getElementById("emailText");
     const otpInput = document.getElementById("otp");
     const verifyButton = verifyForm.querySelector(
@@ -231,7 +247,9 @@ if (verifyForm) {
 
     if (emailText) {
         emailText.textContent = email
-            ? `Enter the 6-digit OTP sent to ${email}.`
+            ? emailWasSent
+                ? `Enter the 6-digit OTP sent to ${email}.`
+                : `Your account is saved, but the email could not be sent to ${email}. Use Resend OTP to try again.`
             : "No verification email was selected. Please register again or use the verification link on the login page.";
     }
 
@@ -286,6 +304,7 @@ if (verifyForm) {
 
             sessionStorage.removeItem("verification_email");
             sessionStorage.removeItem("verification_account_type");
+            sessionStorage.removeItem("verification_email_sent");
 
             window.setTimeout(() => {
                 window.location.href = "login.html";
@@ -329,6 +348,11 @@ if (verifyForm) {
                     getErrorMessage(data, "Unable to resend OTP.")
                 );
                 return;
+            }
+
+            sessionStorage.setItem("verification_email_sent", "true");
+            if (emailText) {
+                emailText.textContent = `Enter the 6-digit OTP sent to ${email}.`;
             }
 
             showMessage(
@@ -404,6 +428,10 @@ if (loginForm) {
 
             if (!response.ok) {
                 if (data.requires_verification) {
+                    const previousEmail = sessionStorage.getItem("verification_email");
+                    if (previousEmail && previousEmail.toLowerCase() !== email) {
+                        sessionStorage.removeItem("verification_email_sent");
+                    }
                     sessionStorage.setItem(
                         "verification_email",
                         data.email || email
@@ -413,9 +441,10 @@ if (loginForm) {
                     return;
                 }
 
+                console.error("Login request failed:", response.status, data);
                 showMessage(
                     message,
-                    getErrorMessage(data, "Login failed.")
+                    getErrorMessage(data, `Sign-in failed (HTTP ${response.status}).`)
                 );
                 return;
             }

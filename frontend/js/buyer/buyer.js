@@ -1311,14 +1311,18 @@ function show(view) {
     }
   }
 
-  async function logout() {
+  async function logout(event) {
+    const button = event?.currentTarget;
+    if (button) button.disabled = true;
+
     try {
       await apiRequest("/auth/logout", { method: "POST" });
+      window.location.assign("/login");
     } catch (error) {
       console.warn("Logout request failed:", error.message);
+      if (button) button.disabled = false;
+      toast(error.message || "Could not log out. Please try again.");
     }
-
-    window.location.href = "../login.html";
   }
 
   function initialiseControls() {

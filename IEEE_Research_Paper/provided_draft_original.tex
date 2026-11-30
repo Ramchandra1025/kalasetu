@@ -1,0 +1,243 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath,amssymb}
+\usepackage{cite}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+
+% ---- Use the word "Figure" instead of "Fig." in captions ----
+\renewcommand{\figurename}{Figure}
+
+% ---- Page numbers on every page (including the first) ----
+\pagestyle{plain}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+
+\algrenewcommand\algorithmicrequire{\textbf{Require:}}
+\algrenewcommand\algorithmicensure{\textbf{Ensure:}}
+
+\begin{document}
+
+\title{KalaSetu: An AI-Powered Market Intelligence and\\
+Global Market Linkage Platform for Indian Artisans}
+
+\author{%
+\begin{tabular}{@{}c@{\hspace{1cm}}c@{}}
+\begin{tabular}[t]{c}\textbf{Sharanya D Dongare}\\\footnotesize\textit{UG Student}\\\footnotesize\textit{Department of Computer Science and Engineering, BGMIT}\\\footnotesize\textit{Mudhol-587313, Karnataka, India}\\\footnotesize sharanyadongare99@gmail.com\end{tabular} &
+\begin{tabular}[t]{c}\textbf{Soha R Nagarchi}\\\footnotesize\textit{UG Student}\\\footnotesize\textit{Department of Computer Science and Engineering, BGMIT}\\\footnotesize\textit{Mudhol-587313, Karnataka, India}\\\footnotesize nagarchisoha@gmail.com\end{tabular} \\[8pt]
+\begin{tabular}[t]{c}\textbf{Ramachandra Mali}\\\footnotesize\textit{UG Student}\\\footnotesize\textit{Department of Computer Science and Engineering, BGMIT}\\\footnotesize\textit{Mudhol-587313, Karnataka, India}\\\footnotesize ramachandramali99@gmail.com\end{tabular} &
+\begin{tabular}[t]{c}\textbf{Sumangala Badiger}\\\footnotesize\textit{UG Student}\\\footnotesize\textit{Department of Computer Science and Engineering, BGMIT}\\\footnotesize\textit{Mudhol-587313, Karnataka, India}\\\footnotesize badigersumangala0@gmail.com\end{tabular}
+\end{tabular}}
+
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Indian artisans often depend on intermediaries and lack price benchmarks, demand signals and digital tools for reaching distant buyers. This paper presents KalaSetu, an AI-powered market-intelligence and market-linkage platform that connects artisans with buyers through a web client (HTML, CSS, JavaScript), a Flask API and Supabase for data and image storage. A registry of fourteen AI services covers product cataloguing, fair pricing, demand prediction, market opportunity, buyer matching, waste reuse, anomaly detection, text and voice understanding, optical character recognition, inventory, logistics, sustainability and digital product passports. Learned models (XGBoost, EfficientNet-B0, Isolation Forest, TF-IDF) are combined with explainable weighted-scoring engines that return per-factor contributions. We report only results produced by the project's own artefacts. All 12 smoke-tested AI services passed, the automated suite of 148 tests passed, and 11 of 11 pages and 64 of 64 page assets were served successfully. Module-level evaluations use prototype datasets of 8 to 40 records and are flagged in the repository as pipeline validation rather than real-world accuracy; for example, the pricing model reached a mean absolute error of INR~113.16 on five held-out synthetic quotes. Limitations are discussed and the real-data experiments required next are outlined.
+\end{abstract}
+
+\par\vspace{4pt}\noindent\textit{\textbf{Keywords}}---artisan marketplace, market intelligence, explainable AI, fair pricing, demand prediction, digital product passport, Flask, Supabase.
+
+%==================================================================
+\section{Introduction}
+Handicrafts are an important livelihood for Indian artisan communities, yet individual artisans frequently sell through intermediaries, set prices without reference data, and have little visibility into which products, regions and seasons offer the best demand. Recent AI-assisted marketplaces address discovery and listing effort; for example, KalaHeart is a multilingual marketplace for local artisans with personalised recommendations, generated product descriptions and voice- and image-based interaction \cite{kalaheart}. Meanwhile, the EU Ecodesign for Sustainable Products Regulation \cite{espr} is making provenance and sustainability information, packaged as a digital product passport, a market requirement for exporters.
+
+KalaSetu is a prototype platform that brings these needs together: a browser-based client for artisans and buyers, a Flask back end with account, catalogue, enquiry and order workflows, Supabase for records and images, and a registry of fourteen AI services for listing, pricing, demand, market selection, buyer matching, waste reuse, fraud screening, language processing, logistics, sustainability and provenance.
+
+The contributions of this paper are:
+\begin{itemize}
+\item an end-to-end architecture exposing fourteen AI services behind a single validated API with safe failure behaviour (Section~\ref{sec:method});
+\item decision-support engines that return per-factor contributions, with every response carrying \texttt{research\_valid} and \texttt{prototype} flags so that estimates are never presented as validated findings;
+\item a transparent evaluation reporting only numbers stored in the project repository, including negative results (Sections~\ref{sec:results} and~\ref{sec:discussion}), with every scoring rule and model formulated at source-code level and tied to a published source where one exists.
+\end{itemize}
+
+%==================================================================
+\section{Research Motivation}\label{sec:motivation}
+Five gaps motivate this work: (1) \textit{price discovery}, i.e.\ a defensible price reflecting material cost, labour hours and complexity; (2) \textit{demand and market selection}, i.e.\ which craft category and region to target, and when; (3) \textit{listing effort and language}, since writing descriptions is a barrier in regional languages; (4) \textit{trust and provenance}, since buyers and regulators \cite{espr} ask for origin, material and sustainability evidence; and (5) \textit{logistics and risk}, i.e.\ efficient routes for small consignments and a way to flag unusual order behaviour.
+A second motivation is methodological: many prototype AI systems report accuracy measured on tiny or synthetic data, so KalaSetu separates pipeline validation from research-valid evaluation, and this paper follows the same rule. We pose three research questions. \textbf{RQ1}: can fourteen heterogeneous AI services be served reliably through one web platform? \textbf{RQ2}: can scoring services be made explainable at the level of individual factors? \textbf{RQ3}: what can, and what cannot, be concluded from the evidence stored in the project?
+
+%==================================================================
+\section{Literature Survey}\label{sec:survey}
+KalaHeart \cite{kalaheart} reports a prototype artisan marketplace with role-based access and a prototype test that found clearer descriptions, smoother interaction and easier discovery; KalaSetu extends the scope to pricing, demand, market selection, logistics, sustainability and provenance. The Ecodesign for Sustainable Products Regulation \cite{espr} introduces the digital product passport, which motivates the structured, hash-protected passport implemented here. Gradient-boosted trees (XGBoost) \cite{xgboost} suit small tabular regression problems such as price and demand. Isolation Forest \cite{iforest} detects anomalies by random partitioning, since anomalous points need fewer splits to isolate. EfficientNet-B0 \cite{effnet} is a compact image backbone that can be shared across related tasks in multitask learning \cite{multitask}. Tesseract \cite{tesseract} provides open-source OCR, and TF-IDF, cosine similarity and the Jaccard coefficient are standard information-retrieval tools \cite{ir,sklearn}. When real outcome data are scarce, a weighted-sum multi-criteria model \cite{mcdm} is a transparent alternative to a learned model because every factor's contribution can be inspected.
+
+%==================================================================
+\section{Methodology}\label{sec:method}
+This section presents the request flowchart, the algorithm and equations behind each service, the working principle and the tools used. Equations marked ``KalaSetu rule'' are implemented in the project repository (\texttt{ai/} directory) and have no external source.
+
+\subsection{Flowchart and Request Handling}
+Figure~\ref{fig:flow} shows the life cycle of an AI-assisted request. The artisan supplies a product image and details; image cataloguing is optional. The Flask API validates and prepares the inputs (empty, duplicated or malformed module lists return HTTP 400) and, if required inputs are missing, requests them. The AI service registry then selects the modules, which lazily load their models and run; their outputs are collected, and a failed analysis reports an error or uses a fallback. Successful results are aggregated into insights and recommendations that carry the model, version, explanation and the \texttt{research\_valid} and \texttt{prototype} flags, and are displayed to the user. Failures are logged on the server and returned as a generic error, so no internal detail leaks.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.92\columnwidth]{flowchart.png}
+\caption{Flowchart of AI-assisted request processing in KalaSetu.}
+\label{fig:flow}
+\end{figure}
+
+\subsection{Equations and Scoring Rules}\label{sec:equations}
+\subsubsection{Weighted-sum scoring}
+Market opportunity, buyer matching, waste reuse, sustainability and passport completeness use the weighted-sum model \cite{mcdm}. For record $j$ with factor scores $x_{ji}\in[0,100]$ and weights $w_i$,
+\begin{equation}
+S_j=\min\Big\{100,\max\Big\{0,\sum_{i=1}^{n}w_i x_{ji}\Big\}\Big\},\quad \sum_{i=1}^{n}w_i=1.
+\label{eq:ws}
+\end{equation}
+The contribution of each factor, reported to the user as the explanation, is (KalaSetu rule)
+\begin{equation}
+c_{ji}=w_i x_{ji},\qquad \sum_i c_{ji}=S_j\ \text{(before clipping)}.
+\label{eq:contrib}
+\end{equation}
+The weights used by the code are given in Table~\ref{tab:weights}. Market, matching and waste scores are HIGH at $S\ge75$ and MEDIUM at $S\ge50$; sustainability is HIGH at $S\ge80$ and MEDIUM at $S\ge60$.
+
+\begin{table}[t]
+\caption{Scoring Weights Implemented in the Repository}
+\label{tab:weights}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}p{1.5cm}p{6.5cm}@{}}
+\toprule
+Engine & Factor $\rightarrow$ weight $w_i$\\
+\midrule
+Market & demand 0.30, price opportunity 0.20, growth 0.15, regional fit 0.15, seasonality 0.10, competition 0.10\\
+Buyer matching & category 0.25, budget 0.20, material 0.15, history 0.15, location 0.10, demand relevance 0.10, product fit 0.05\\
+Waste reuse & material reuse 0.25, compatibility 0.20, quantity 0.15, condition 0.15, processing 0.15, demand 0.10\\
+Sustainability & material 0.25, waste 0.15, energy 0.15, transport 0.15, packaging 0.10, recyclability 0.10, local sourcing 0.10\\
+Passport & identity 0.20, sustainability 0.20, artisan 0.15, craft 0.15, origin 0.15, production 0.15\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In buyer matching (KalaSetu rules) the budget score is 100 inside the buyer's budget range and falls linearly with relative distance outside it, the location score is 100 for the same region and 50 otherwise, and the history score is $0.6\,x_{cat}+0.4\,x_{mat}$ with $x_{cat},x_{mat}\in\{0,100\}$ marking a category and material match with the buyer's previous purchase.
+
+\subsubsection{Sustainability, waste and passport rules}
+Sustainability sub-scores in $[0,100]$ follow simple rules (KalaSetu rule): waste $100-100\rho$ for waste ratio $\rho$, energy $100-15e$ for $e$ per kg, and transport $100-D/10$ for $D$ km. The carbon estimate (kg CO$_2$e) sums material, production-energy (0.7 per kWh) and transport (0.00015 per km) terms using prototype factors, not certified life-cycle data. The waste recoverable value is $q\,\mu_{mat}\,S/100$ for $q$ kg and a prototype multiplier $\mu_{mat}$. Passport completeness is the weighted share of the six groups in Table~\ref{tab:weights} that are complete, with integrity protected by a SHA-256 hash.
+
+\subsubsection{Gradient-boosted regression and error measures}
+Fair pricing and demand prediction use XGBoost \cite{xgboost}, whose prediction is a sum of $K$ regression trees, $\hat y_i=\sum_{k=1}^{K}f_k(\mathbf{x}_i)$, trained by minimising a regularised loss. Quality is reported with $\mathrm{MAE}=\frac1n\sum_i|y_i-\hat y_i|$, $\mathrm{RMSE}=\sqrt{\frac1n\sum_i(y_i-\hat y_i)^2}$, MAPE and the coefficient of determination $R^2$ \cite{hyndman,esl}.
+
+\subsubsection{Image, text and route models}
+The cataloguing model is an EfficientNet-B0 backbone \cite{effnet} with three heads (category, material, colour) trained jointly \cite{multitask} with equally weighted cross-entropy losses. Product text is vectorised with TF-IDF \cite{ir,sklearn}; cosine similarity is used for text and for the 1280-dimensional EfficientNet embeddings in craft verification (threshold 0.75), and OCR output is compared with the expected text by the token-level Jaccard coefficient $|T_e\cap T_p|/|T_e\cup T_p|$ \cite{ir}. Distances between orders use the haversine formula \cite{haversine}; orders are clustered with k-means \cite{kmeans} ($k=2$) and routed as a capacitated vehicle routing problem \cite{vrp} ($m=4$ vehicles, capacity $Q=10$) solved with Google OR-Tools (guided local search, 5 s limit).
+
+\subsubsection{Anomaly scoring}
+The Isolation Forest score of a point is $s(x,n)=2^{-E[h(x)]/c(n)}$, where $h(x)$ is the path length and $c(n)$ the average path length in a sample of size $n$ \cite{iforest}. The platform converts the scikit-learn decision function $d(x)$ \cite{sklearn}, which is negative for outliers, into a 0--100 risk score $R(x)=\min\{100,\max\{0,\,50-100\,d(x)\}\}$ (KalaSetu rule), with ``suspicious'' at $R\ge50$ and ``high risk'' at $R\ge75$.
+
+\subsection{Working Principle}
+Figure~\ref{fig:arch} shows the four layers of KalaSetu. The browser talks only to the Flask application through same-origin requests carrying a signed session cookie; it never calls Supabase directly, and the service-role key stays on the server. The application layer registers six blueprints (31 route handlers). The AI routes call the registry in \texttt{backend/ai}, which exposes fourteen adapters and imports each model from \texttt{ai/} only when a prediction is requested. Learned models are stored under \texttt{ml/models}.
+
+\begin{figure}[!t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+ layer/.style={draw, rounded corners=2pt, align=center, text width=8.3cm, inner sep=3pt}]
+ \node[layer, fill=black!4]  (l1) at (0,0)    {\textbf{Presentation layer} (\texttt{frontend/}: HTML, CSS, JavaScript)\\
+   Login, email OTP, artisan and buyer dashboards, same-origin \texttt{api.js} client};
+ \node[layer, fill=black!8]  (l2) at (0,-1.45) {\textbf{Application layer} (Flask, \texttt{backend/app.py})\\
+   Session cookie, Argon2 hashing; \texttt{/api/auth}, \texttt{artisan}, \texttt{catalogue}, \texttt{enquiries}, \texttt{orders}, \texttt{ai}};
+ \node[layer, fill=black!12] (l3) at (0,-2.95) {\textbf{Intelligence layer} (\texttt{backend/ai} registry; \texttt{ai/})\\
+   14 services: cataloguing, pricing, demand, market, matching, waste, anomaly, NLP, OCR, voice, inventory, logistics, sustainability, passport};
+ \node[layer, fill=black!16] (l4) at (0,-4.45) {\textbf{Data layer}\\
+   Supabase PostgreSQL (accounts, products, enquiries, orders, OTPs); Storage \texttt{product-images}; \texttt{research/}};
+ \draw[<->] (l1)--(l2); \draw[<->] (l2)--(l3); \draw[<->] (l3)--(l4);
+\end{tikzpicture}}
+\caption{Layered architecture of KalaSetu. The browser reaches data only through the Flask API; the AI registry exposes 14 services.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Tools and Technologies}
+The front end uses HTML, CSS and JavaScript; the back end uses Python, Flask, Argon2 hashing, Supabase, email OTP (EmailJS) and signed HttpOnly session cookies. Machine learning uses scikit-learn \cite{sklearn}, XGBoost \cite{xgboost} and PyTorch (EfficientNet-B0 \cite{effnet}); text and speech use TF-IDF \cite{ir}, Tesseract \cite{tesseract} with OpenCV, SpeechRecognition and langdetect; optimisation uses Google OR-Tools.
+
+%==================================================================
+\section{Experimental Setup and Datasets}\label{sec:setup}
+The complete source code and stored experiment artefacts are in the project repository.\footnote{\url{https://github.com/Ramchandra1025/kalasetu}} All numbers below are read from the files under \texttt{research/} and the project's QA report; none is estimated or invented. The module datasets contain only 8 to 40 rows each, and the repository labels them synthetic or pipeline-testing data (\texttt{research\_valid} is false).
+
+Pricing used a 21/4/5 train/validation/test split (30 quotes, 21 features, seed 42) and demand a 28/6/6 split (40 records, 15 features; XGBoost with 300 trees, depth 6, learning rate 0.05). The cataloguing model used ImageNet-pretrained EfficientNet-B0 (dropout 0.30, AdamW with learning rate and weight decay $10^{-4}$, batch size 4, $224\times224$ inputs, 10 CPU epochs) on twelve images, three per category; the accuracies imply 8 training and 2 validation images. The Isolation Forest used 300 trees and contamination 0.10, and Tesseract page-segmentation mode 6 with the English model.
+
+System-level checks come from the project's QA report dated 30 October 2026 (local HTTP server and Flask test client); model artefacts were generated in October 2026. The roadmap records later code changes (leakage-free preprocessing, chronological splits, a normal-only Isolation Forest fit) whose retraining has not been executed, so the figures below describe the stored artefacts, not those revisions.
+
+%==================================================================
+\section{Result Analysis}\label{sec:results}
+\subsection{System-level verification and latency}
+The QA report records 148 automated tests passed, 9 of 9 JavaScript files syntax-checked, 11 of 11 page routes, 64 of 64 page assets and 33 of 33 navigation links served without error, and 12 of 12 AI services passing the smoke test. Anonymous calls to protected routes returned HTTP 401, malformed inputs HTTP 400 and path-traversal probes 404; three forced AI exceptions all produced generic HTTP 500 responses without the injected message while being logged. QA also found and fixed ten issues, including credentialed CORS reflecting arbitrary origins.
+
+\textbf{Service latency.} One smoke-test call to each of the 12 AI services took under 0.35 s for nine of them; the three slower calls are logistics (5.137 s), dominated by the 5 s solver time limit, cataloguing (4.238 s) and pricing (3.268 s); the fastest took 0.005 s.
+
+\subsection{Product cataloguing}
+Over 10 epochs training loss fell from 4.975 to 3.825 (epoch 8) and rose to 4.373, ending at training accuracies of 0.375 (category), 0.75 (material) and 0.625 (colour). Validation loss was lowest at epoch 1 (4.557) and rose to 4.910; validation category accuracy fell from 1.0 to 0.0 and colour stayed at 0.0. In the smoke test a pottery image was classified as metal craft (confidence 0.350) with material clay (0.364) and colour brown (0.167).
+
+\subsection{Fair pricing and demand prediction}
+Table~\ref{tab:reg} gives the held-out errors stored for the two XGBoost models. The five pricing errors (307.71, 71.03, 75.44, 110.09 and 1.51 INR) average to the reported MAE. Labour cost (0.468), production hours (0.253) and complexity (0.149) dominate the pricing feature importance, and previous-period and historical demand (0.494, 0.389) the demand importance.
+
+\begin{table}[t]
+\caption{Held-Out Regression Results (Synthetic Data)}
+\label{tab:reg}
+\centering
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & $n$ & MAE & RMSE & MAPE (\%) & $R^2$\\
+\midrule
+Pricing (INR) & 5 & 113.16 & 153.33 & 4.09 & 0.981\\
+Demand (index) & 6 & 1.59 & 2.31 & 1.64 & 0.961\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Market opportunity and buyer matching}
+Of the 24 market records, 19 scored HIGH, 5 MEDIUM and none LOW, with a mean score of 80.05; metal craft in Rajasthan ranks first (89.65). In the buyer-matching evaluation (6 buyers, 24 buyer--product pairs) the mean match score was 62.88, with 10 HIGH, 0 MEDIUM and 14 LOW matches. For example, the first buyer's top product scored 97.3, the sum of factor contributions 25.0, 15.0, 20.0, 10.0, 15.0, 8.2 and 4.1 (Eq.~\ref{eq:contrib}).
+
+\subsection{Anomaly detection}
+Of 30 activities, 14 carry an anomaly label. Risk scores lie between 41.96 and 62.66 (mean 47.25); none reached 75 and three were flagged suspicious (two labelled anomalies, one normal), giving TN\,=\,15, FP\,=\,1, FN\,=\,12, TP\,=\,2, i.e.\ precision 0.667, recall 0.143 and accuracy 0.567.
+
+\subsection{Text, speech, OCR, provenance, logistics and sustainability}
+The OCR evaluation gave a mean engine confidence of 95.26 and mean Jaccard text similarity of 97.22\%; seven of eight categories were correct, the miss being the metal-craft image reading ``Handcrafted brass lamp with traditional carving'', assigned to wood craft. The NLP evaluation found a mean description-quality score of 75.38 (15 HIGH, 9 MEDIUM) with 100\% category accuracy from keyword rules. Voice (8 sentences) reached 100\% language and intent accuracy (en, hi, kn); craft verification (8 pairs) reached accuracy, precision, recall and F1 of 1.0 at threshold 0.75; inventory (30) reached accuracy 1.0; all 30 passports scored completeness 100 with verified hashes. The logistics planner produced four routes (6, 6, 5 and 2 stops) covering all 19 non-depot orders once from depot node 0, with 111.973 km total (27.993 km average) and a passing validity check.
+
+\textbf{Sustainability.} For 30 products the mean sustainability score was 77.98 (range 51.83 to 91.69) and a mean footprint of 7.781 kg CO$_2$e; 16 products were HIGH, 11 MEDIUM and 3 LOW. Waste (87.44) is the strongest component on average and energy (60.12) the weakest.
+
+%==================================================================
+\section{Result Discussion}\label{sec:discussion}
+\textbf{System reliability (RQ1).} The strongest evidence is at the software level: 11 pages and 64 assets are served without error, the 148-test suite passes, and the 12 smoke-tested AI services respond through the common registry (the voice and passport adapters are covered by the test suite instead). The slowest calls have identifiable causes (the 5 s solver limit for logistics, a CPU-run CNN for cataloguing), and the CORS and error-leak fixes show the value of treating failure behaviour as a design requirement.
+
+\textbf{Explainability (RQ2).} The weighted-sum engines return the contribution of every factor, and these add up to the displayed score (Eq.~\ref{eq:contrib}), as the 97.3 example shows. Market ranking is driven mainly by the demand term (the largest weight), which is why weighted scoring was kept for modules without outcome data.
+
+\textbf{What the numbers do not show (RQ3).} Several results must not be read as performance claims.
+\begin{itemize}
+\item The regression metrics (Table~\ref{tab:reg}) use 5 and 6 synthetic test rows; an $R^2$ above 0.96 on five points is very uncertain, and the feature importances probably reflect how the synthetic data were generated.
+\item The cataloguing model overfits its 8-image training set; the pottery smoke-test confidence of 0.35 is close to the 0.25 chance level of a four-class problem.
+\item The anomaly detector has low recall (0.143), all risk scores lie close to the threshold of 50, and it was fitted on the rows it was evaluated on, so even these numbers are in-sample.
+\item The 100\% results (inventory, passport, NLP category, voice, verification) follow from construction and validate the pipeline, not generalisation; the single OCR error is likely a rule artefact (``carving'' suggests wood craft), not a tested cause.
+\end{itemize}
+The rule-based weights (Table~\ref{tab:weights}) are engineering choices not yet calibrated against real buyer behaviour and the carbon factors are prototype values; in the waste engine the compatibility field enters two terms, which should be reviewed.
+
+\textbf{Threats to validity.} (i) All module datasets are small and synthetic, and random splits with tiny test sets give unstable metrics. (ii) The stored artefacts predate several roadmap code revisions. (iii) The QA report was produced without browser-level interaction, live Supabase or EmailJS, so account creation, OTP delivery, checkout and order tracking remain unverified, and the repository's database schema file is empty. (iv) Login rate limiting and CSRF protection remain follow-up work.
+
+%==================================================================
+\section{Conclusion and Future Work}\label{sec:conclusion}
+KalaSetu integrates a Flask web platform, Supabase storage and fourteen AI services into a single architecture for Indian artisans, and its explainable scoring engines make every recommendation inspectable. The stored evidence supports the claim that the platform is functionally sound and safe in its failure behaviour (148 automated tests, 11 of 11 pages, 64 of 64 assets and 12 of 12 AI smoke tests passed) but not any claim of real-world accuracy, because every module-level dataset is small or synthetic. The accurate reading is ``pipeline validated''.
+
+Future work follows the roadmap: collect real data (dated artisan quotes and accepted prices, dated sales, a diverse product-level image set, confirmed fraud outcomes, recorded deliveries); retrain with leakage-free preprocessing, chronological splits and held-out test sets, comparing XGBoost with Random Forest, CatBoost and seasonal baselines; benchmark multilingual embeddings against TF-IDF and other OCR and speech engines against Tesseract, with a calibrated craft-verification threshold; and publish the database schema and row-level security policies, add rate limiting and CSRF protection, and run a user study with artisans and buyers. Only then should accuracy or business-impact claims be made.
+
+%==================================================================
+\begin{thebibliography}{15}\scriptsize
+\bibitem{kalaheart} A. Kumari, A. L. Vishal, S. Ghadge, M. Molawade, and S. S. Patil, ``KalaHeart -- A marketplace for local artisans,'' in \textit{Proc. Int. Conf. Responsible, Risk-aware, and Regulated AI (RRRAI 2026)}, Atlantis Press, 2026, pp. 237--246.
+\bibitem{espr} European Parliament and Council of the European Union, ``Regulation (EU) 2024/1781 of 13 June 2024 establishing a framework for the setting of ecodesign requirements for sustainable products,'' \textit{Off. J. Eur. Union}, Jun. 2024.
+\bibitem{xgboost} T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in \textit{Proc. 22nd ACM SIGKDD Int. Conf. Knowl. Discovery Data Mining}, 2016, pp. 785--794.
+\bibitem{iforest} F. T. Liu, K. M. Ting, and Z.-H. Zhou, ``Isolation forest,'' in \textit{Proc. 8th IEEE Int. Conf. Data Mining}, 2008, pp. 413--422.
+\bibitem{effnet} M. Tan and Q. V. Le, ``EfficientNet: Rethinking model scaling for convolutional neural networks,'' in \textit{Proc. 36th Int. Conf. Mach. Learn.}, 2019, pp. 6105--6114.
+\bibitem{multitask} R. Caruana, ``Multitask learning,'' \textit{Mach. Learn.}, vol. 28, no. 1, pp. 41--75, 1997.
+\bibitem{tesseract} R. Smith, ``An overview of the Tesseract OCR engine,'' in \textit{Proc. 9th Int. Conf. Document Anal. Recognit.}, 2007, pp. 629--633.
+\bibitem{ir} C. D. Manning, P. Raghavan, and H. Sch\"utze, \textit{Introduction to Information Retrieval}. Cambridge Univ. Press, 2008.
+\bibitem{sklearn} F. Pedregosa \textit{et al.}, ``Scikit-learn: Machine learning in Python,'' \textit{J. Mach. Learn. Res.}, vol. 12, pp. 2825--2830, 2011.
+\bibitem{mcdm} E. Triantaphyllou, \textit{Multi-Criteria Decision Making Methods: A Comparative Study}. Kluwer, 2000.
+\bibitem{vrp} G. B. Dantzig and J. H. Ramser, ``The truck dispatching problem,'' \textit{Manage. Sci.}, vol. 6, no. 1, pp. 80--91, 1959.
+\bibitem{kmeans} S. P. Lloyd, ``Least squares quantization in PCM,'' \textit{IEEE Trans. Inf. Theory}, vol. IT-28, no. 2, pp. 129--137, Mar. 1982.
+\bibitem{haversine} R. W. Sinnott, ``Virtues of the haversine,'' \textit{Sky Telesc.}, vol. 68, no. 2, p. 159, 1984.
+\bibitem{hyndman} R. J. Hyndman and A. B. Koehler, ``Another look at measures of forecast accuracy,'' \textit{Int. J. Forecasting}, vol. 22, no. 4, pp. 679--688, 2006.
+\bibitem{esl} T. Hastie, R. Tibshirani, and J. Friedman, \textit{The Elements of Statistical Learning}, 2nd ed. Springer, 2009.
+\end{thebibliography}
+
+\end{document}

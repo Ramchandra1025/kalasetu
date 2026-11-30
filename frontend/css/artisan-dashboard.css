@@ -3222,6 +3222,12 @@ p {
   line-height: 1.7;
 }
 
+#view-profile .profile-page-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
 #view-profile .craft-profile-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
@@ -3671,6 +3677,11 @@ p {
 }
 
 @media (max-width: 600px) {
+  #view-profile .profile-page-heading {
+    align-items: flex-start;
+    gap: 16px;
+  }
+
   #view-profile .craft-profile-cover {
     align-items: flex-start;
     flex-direction: column;

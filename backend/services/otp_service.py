@@ -64,3 +64,15 @@ def get_latest_otp(account_id: str):
         return None
 
     return result.data[0]
+
+
+def invalidate_pending_otps(account_id: str):
+    """Invalidate outstanding codes after delivery fails or they are replaced."""
+    return (
+        get_supabase()
+        .table("email_verification_otps")
+        .update({"used": True})
+        .eq("account_id", account_id)
+        .eq("used", False)
+        .execute()
+    )

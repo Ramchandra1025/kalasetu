@@ -1,0 +1,97 @@
+\section{Proposed Methodology}
+\subsection{System architecture and data flow}
+KalaSetu is implemented as a browser-based client served by a Python Flask application. The client uses same-origin requests to Flask routes for authentication, artisan products, public catalogue, enquiries, orders, and AI services. Supabase is used for application data and product-image storage. AI adapters dispatch work to local code and artifacts, deterministic rules, external tools, or the route solver. Dataset fixtures and trained artifacts remain in the repository rather than in a common experiment store. Fig.~\ref{fig:architecture} summarizes these observed components.
+
+The product workflow collects product fields or an image, sends the request to a backend route, validates required inputs, and returns a JSON result for the browser. A service registry exposes fourteen named services. A generic pipeline can invoke selected services, while product-specific orchestration also exists in the backend service layer. A source search did not identify a caller for that orchestrator, so its presence should not be read as proof that every proposed multi-model workflow is active in the interface. Fig.~\ref{fig:workflow} shows the common inference path and its method-dependent branches.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig1_system_architecture.pdf}
+\caption{KalaSetu architecture reconstructed from the application, route, service, and model code. Dashed connections indicate local or external resources rather than a shared database.}
+\label{fig:architecture}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig2_ai_request_workflow.pdf}
+\caption{Common request flow through the AI service layer. The dispatch target may be a fitted model, a deterministic rule, an external tool, or a constrained optimizer.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{Implementation status and model families}
+Table~\ref{tab:modules} summarizes the fourteen registered modules. The terms ``learned'' and ``pretrained'' describe implementation mechanisms, not validated capability. In particular, rule-based modules do not have learned parameters, and OCR and voice rely on external recognition systems.
+
+\begin{table*}[t]
+\caption{Registered AI modules, implementation approach, and evidence boundary}
+\label{tab:modules}
+\centering\scriptsize
+\begingroup\setlength{\tabcolsep}{2pt}
+\begin{tabularx}{\textwidth}{P{2.2cm}P{3.25cm}Y Y}
+\toprule
+\textbf{Module} & \textbf{Implemented method} & \textbf{Local data or artifact} & \textbf{Status and evidence boundary} \\
+\midrule
+Cataloguing & EfficientNet-B0 with category, material, and color heads & 12 labeled product images; saved checkpoint & Training and inference code exist; validation has only about two images. \\
+Pricing & XGBoost regression; Random Forest and CatBoost comparison & 30-row synthetic table; saved pipeline & Current held-out test is reserved, not reported; the comparison is flagged research-invalid. \\
+Demand & XGBoost regression & 40 synthetic rows & Target is not an observed, timestamped future sales series. \\
+Market & Weighted, clamped score & 24 synthetic scenarios & Rule output only; weights and target outcomes are not independently validated. \\
+Recommendation & Weighted buyer-product matching rules & 24 synthetic buyer-product pairs & No interaction or relevance-judgment evaluation; not collaborative filtering. \\
+Waste & Fixed material-specific scores and reuse-value multipliers & 24 synthetic scenarios & No measured reuse outcomes or calibration data. \\
+Anomaly & Isolation Forest and a project risk-score mapping & 30 synthetic activity records & Historical all-row evaluation is not a held-out fraud test. \\
+NLP & TF-IDF lexical features with keyword rules & 24 synthetic descriptions & Category and quality decisions use rules; no semantic encoder is implemented. \\
+OCR & OpenCV preprocessing followed by external Tesseract & 8 controlled English images & Pipeline diagnostic only; handwritten and multilingual field records are absent. \\
+Voice & SpeechRecognition call to Google's speech service and intent rules & No audio corpus & External network dependency; no trained local acoustic model. \\
+Inventory & Legacy XGBoost classifier in service adapter; separate reorder-point code & 30 synthetic current-state rows & Dataset has no valid future stockout label; newer trainer refuses this target. \\
+Logistics & OR-Tools vehicle-routing prototype using geographic distances & 20 synthetic coordinates & Feasibility run only; no road network, traffic, or operational delivery measurements. \\
+Sustainability & Hand-coded weighted score and emissions factors & 30 synthetic records & Not a measured lifecycle assessment; coefficients lack a documented local inventory. \\
+Digital product passport & Field-completeness score and SHA-256 digest & 30 synthetic passport records & Self-consistency check only; no signed issuer identity or trusted provenance source. \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\end{table*}
+
+\subsection{Algorithmic formulation}
+For an input image $x$, EfficientNet-B0 produces a shared representation $h=f_{\theta}(x)$. Three linear heads predict category, material, and color. For head $j$, the class distribution is $p_j=\operatorname{softmax}(W_jh+b_j)$; the training objective is the sum of the three cross-entropy losses:
+\begin{equation}
+\mathcal{L}(x,y)=-\sum_{j\in\{c,m,k\}}\sum_{r} y_{jr}\log p_{jr}.
+\label{eq:catalogue}
+\end{equation}
+Here $c$, $m$, and $k$ denote category, material, and color, while $r$ indexes classes. The training script uses ImageNet initialization and fine-tunes on the local image fixture. The size and label distribution of that fixture limit the value of its validation metrics.
+
+The current pricing implementation uses an XGBoost regressor over numerical product and cost fields, eleven derived numeric features, and one-hot encoded categorical fields. In additive tree form its estimate is $\hat{y}(x)=\sum_{t=1}^{T}\eta f_t(x)$, where $f_t$ is a regression tree and $\eta$ is the shrinkage factor \cite{chen2016}. The target field is named \texttt{fair\_price}, but the data do not establish that it is a transaction price or a verified fairness label. Median and most-frequent imputation are fit within the preprocessing pipeline; unknown categorical values are ignored.
+
+The market score is a weighted sum clipped to $[0,100]$:
+\begin{equation}
+\begin{split}
+S_{\mathrm{market}}=\operatorname{clip}_{[0,100]}(&0.30D+0.20P+0.15G+0.15R\\
+&+0.10S+0.10C).
+\end{split}
+\label{eq:market}
+\end{equation}
+where $D$, $P$, $G$, $R$, $S$, and $C$ are demand, price opportunity, growth, regional fit, seasonality, and competition inputs. These are configured rule weights, not fitted parameters. The competition contribution is positive in code although explanatory text suggests a pressure penalty; this direction remains a specification issue.
+
+The recommendation engine sorts products by a weighted score,
+\begin{equation}
+\begin{split}
+S_{\mathrm{rec}}={}&0.25C_{\mathrm{cat}}+0.15C_{\mathrm{mat}}+0.20B\\
+&+0.10L+0.15H+0.10D+0.05F,
+\end{split}
+\label{eq:recommend}
+\end{equation}
+where the terms represent category and material matches, budget fit, location, purchase-history similarity, demand, and product fit. The implementation derives the product-fit term from demand, so the score does not represent seven independent signals.
+
+The anomaly module uses Isolation Forest, which isolates observations through random partition trees \cite{liu2008}. A conventional isolation score has the form $s(x,n)=2^{-E[h(x)]/c(n)}$, where $h(x)$ is path length and $c(n)$ is a size-normalization term. KalaSetu transforms a library decision score to a display value; this value is not calibrated as a fraud probability. For logistics, the code builds an origin-to-stop distance matrix from coordinates and solves a capacity-constrained vehicle-routing formulation, minimizing $\sum_{i,j}d_{ij}z_{ij}$ subject to visit and capacity constraints. It uses geographic approximation and a bounded local-search run; it does not model road travel time \cite{dantzig1959}.
+
+The digital product passport implementation computes $H=\operatorname{SHA256}(\operatorname{canonicalJSON}(r))$ for record $r$ and compares the digest with a stored value. SHA-256 is specified for detecting message changes \cite{nist1804}. Since no issuer signature or trust service is part of this mechanism, a matching digest does not establish authorship or provenance truth. OCR preprocesses images before calling Tesseract \cite{smith2007}; voice recognition calls a remote speech service, then applies local language and intent rules.
+
+\subsection{Database, API, and reliability considerations}
+The application uses Supabase-backed PostgreSQL tables and object storage through server-side code. The checked-in \texttt{database/schema.sql} and seed script are empty, so the complete database schema cannot be reconstructed from the repository alone. Authentication uses password hashing, email one-time codes, and a signed Flask session. The Supabase service-role key is held in backend configuration and must remain server-side. AI service routes validate request shape and map input, missing-model, and unexpected failures to JSON responses; the inspected AI routes do not apply a shared session/role authorization decorator. This leaves an access-control requirement to resolve before deployment. External OCR and speech services also introduce availability and data-handling dependencies.
+
+\subsection{Evidence-audit methodology}
+This paper uses a repository-level audit rather than a newly run user study or model experiment. We cross-checked frontend routes, backend route registration, adapters, model code, datasets, and saved experiment/evaluation files. For each output we recorded the target, data source, split, and whether the output represents a measured task result, a software-path diagnostic, or a rule-generated scenario. No new predictions, training runs, API probes, or tests were run for this paper. The evaluation framework in Fig.~\ref{fig:evaluation} shows why a metric is interpretable only when its data, target, split, and outcome are valid for the intended claim.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig3_evaluation_framework.pdf}
+\caption{Evidence audit used to separate implemented software behavior from valid claims about performance and impact.}
+\label{fig:evaluation}
+\end{figure*}

@@ -18,7 +18,8 @@ from backend.utils.security import (
 
 from backend.services.otp_service import (
     create_otp,
-    get_latest_otp
+    get_latest_otp,
+    invalidate_pending_otps
 )
 
 from backend.services.email_service import (
@@ -120,7 +121,14 @@ def register():
     # Check existing account
     # -----------------------------
 
-    existing = get_account_by_email(email)
+    try:
+        existing = get_account_by_email(email)
+    except Exception:
+        auth_bp.logger.exception("Account lookup failed during registration")
+        return jsonify({
+            "success": False,
+            "message": "Unable to check this account right now. Please try again."
+        }), 503
 
     if existing:
 
@@ -136,26 +144,49 @@ def register():
 
         account_id = existing["id"]
 
-        otp = create_otp(account_id)
+        try:
+            otp = create_otp(account_id)
+        except Exception:
+            auth_bp.logger.exception("Verification setup failed for existing account")
+            return jsonify({
+                "success": True,
+                "requires_verification": True,
+                "verification_email_sent": False,
+                "email": email,
+                "message": "Your account is saved, but verification could not be started. Try Resend OTP."
+            }), 202
 
-        email_sent = send_verification_email(
-            existing["name"],
-            email,
-            otp
-        )
+        try:
+            email_sent = send_verification_email(
+                existing["name"],
+                email,
+                otp
+            )
+        except Exception:
+            auth_bp.logger.exception("Verification email delivery failed")
+            email_sent = False
 
         if not email_sent:
+            try:
+                invalidate_pending_otps(account_id)
+            except Exception:
+                auth_bp.logger.exception("Could not invalidate undelivered OTP")
+
             return jsonify({
-                "success": False,
-                "message": "Account exists, but verification email could not be sent."
-            }), 500
+                "success": True,
+                "requires_verification": True,
+                "verification_email_sent": False,
+                "email": email,
+                "message": "Your account is saved, but the verification email could not be sent. Try Resend OTP."
+            }), 202
 
         return jsonify({
             "success": True,
             "requires_verification": True,
+            "verification_email_sent": True,
             "email": email,
             "message": "Verification OTP sent."
-        })
+        }), 202
 
     # -----------------------------
     # Create account
@@ -174,12 +205,19 @@ def register():
         "email_verified": False
     }
 
-    result = (
-        supabase
-        .table("accounts")
-        .insert(account_data)
-        .execute()
-    )
+    try:
+        result = (
+            supabase
+            .table("accounts")
+            .insert(account_data)
+            .execute()
+        )
+    except Exception:
+        auth_bp.logger.exception("Account insert failed during registration")
+        return jsonify({
+            "success": False,
+            "message": "Unable to create your account right now. Please try again."
+        }), 503
 
     if not result.data:
 
@@ -197,51 +235,49 @@ def register():
     # -----------------------------
 
     try:
-
         otp = create_otp(account_id)
-
-    except Exception as error:
-
-        print("OTP creation error:", error)
-
-        # Remove account if OTP setup failed
-        supabase \
-            .table("accounts") \
-            .delete() \
-            .eq("id", account_id) \
-            .execute()
-
+    except Exception:
+        auth_bp.logger.exception("OTP creation failed for new account")
         return jsonify({
-            "success": False,
-            "message": "Unable to initialize email verification."
-        }), 500
+            "success": True,
+            "requires_verification": True,
+            "verification_email_sent": False,
+            "email": email,
+            "message": "Your account is saved, but verification could not be started. Use Resend OTP to try again."
+        }), 202
 
     # -----------------------------
     # Send email
     # -----------------------------
 
-    email_sent = send_verification_email(
-        name,
-        email,
-        otp
-    )
+    try:
+        email_sent = send_verification_email(
+            name,
+            email,
+            otp
+        )
+    except Exception:
+        auth_bp.logger.exception("Verification email delivery failed")
+        email_sent = False
 
     if not email_sent:
-
-        supabase \
-            .table("accounts") \
-            .delete() \
-            .eq("id", account_id) \
-            .execute()
+        try:
+            invalidate_pending_otps(account_id)
+        except Exception:
+            auth_bp.logger.exception("Could not invalidate undelivered OTP")
 
         return jsonify({
-            "success": False,
-            "message": "Account could not be created because verification email failed."
-        }), 500
+            "success": True,
+            "requires_verification": True,
+            "verification_email_sent": False,
+            "email": email,
+            "message": "Your account is saved, but the verification email could not be sent. Try Resend OTP."
+        }), 202
 
     return jsonify({
         "success": True,
         "requires_verification": True,
+        "verification_email_sent": True,
         "email": email,
         "message": "Account created. Verification OTP sent to your email."
     }), 201
@@ -273,7 +309,14 @@ def verify_email():
             "message": "Enter a valid 6-digit OTP."
         }), 400
 
-    account = get_account_by_email(email)
+    try:
+        account = get_account_by_email(email)
+    except Exception:
+        auth_bp.logger.exception("Account lookup failed during verification")
+        return jsonify({
+            "success": False,
+            "message": "Unable to verify this account right now. Please try again."
+        }), 503
 
     if not account:
 
@@ -439,7 +482,14 @@ def resend_otp():
             "message": "Invalid email."
         }), 400
 
-    account = get_account_by_email(email)
+    try:
+        account = get_account_by_email(email)
+    except Exception:
+        auth_bp.logger.exception("Account lookup failed while resending OTP")
+        return jsonify({
+            "success": False,
+            "message": "Unable to check this account right now. Please try again."
+        }), 503
 
     if not account:
 
@@ -457,7 +507,14 @@ def resend_otp():
 
     # Check latest OTP cooldown
 
-    latest = get_latest_otp(account["id"])
+    try:
+        latest = get_latest_otp(account["id"])
+    except Exception:
+        auth_bp.logger.exception("OTP lookup failed while resending")
+        return jsonify({
+            "success": False,
+            "message": "Unable to check the resend limit right now. Please try again."
+        }), 503
 
     if latest:
 
@@ -480,20 +537,36 @@ def resend_otp():
                 "message": f"Please wait {remaining} seconds before requesting another OTP."
             }), 429
 
-    otp = create_otp(account["id"])
+    try:
+        otp = create_otp(account["id"])
+    except Exception:
+        auth_bp.logger.exception("OTP resend failed")
+        return jsonify({
+            "success": False,
+            "message": "Unable to prepare a new verification email. Please try again."
+        }), 503
 
-    sent = send_verification_email(
-        account["name"],
-        account["email"],
-        otp
-    )
+    try:
+        sent = send_verification_email(
+            account["name"],
+            account["email"],
+            otp
+        )
+    except Exception:
+        auth_bp.logger.exception("OTP email delivery failed during resend")
+        sent = False
 
     if not sent:
+
+        try:
+            invalidate_pending_otps(account["id"])
+        except Exception:
+            auth_bp.logger.exception("Could not invalidate undelivered OTP")
 
         return jsonify({
             "success": False,
             "message": "Unable to send verification email."
-        }), 500
+        }), 503
 
     return jsonify({
         "success": True,
@@ -520,7 +593,14 @@ def login():
             "message": "Email and password are required."
         }), 400
 
-    account = get_account_by_email(email)
+    try:
+        account = get_account_by_email(email)
+    except Exception:
+        auth_bp.logger.exception("Account lookup failed during login")
+        return jsonify({
+            "success": False,
+            "message": "Unable to sign in right now. Please try again."
+        }), 503
 
     if not account:
 
@@ -529,17 +609,14 @@ def login():
             "message": "Invalid email or password."
         }), 401
 
-    if not verify_password(
-        password,
-        account["password_hash"]
-    ):
+    if not verify_password(password, account.get("password_hash", "")):
 
         return jsonify({
             "success": False,
             "message": "Invalid email or password."
         }), 401
 
-    if not account["email_verified"]:
+    if not account.get("email_verified"):
 
         return jsonify({
             "success": False,

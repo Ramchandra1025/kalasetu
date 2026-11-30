@@ -89,7 +89,22 @@
 
 <section class="view hidden" id="messagesView"><div class="panel"><p class="kicker">Inbox</p><h1>Messages &amp; enquiries</h1><p>Artisan conversations will appear here after the enquiry service is connected.</p><p class="empty">No conversations yet. Open a product and select Enquire.</p></div></section>
 
-<section class="view hidden" id="profileView"><div class="panel"><p class="kicker">Account</p><h1>Buyer profile</h1><p>Manage your buyer details and interests.</p><form id="profileForm" class="profile-form"><label>Full name<input id="name" placeholder="Your name"></label><label>Email<input id="email" type="email" placeholder="you@example.com"></label><label>Preferred craft<select id="interest"><option value="">Choose an interest</option><option>Textiles</option><option>Pottery</option><option>Wood Craft</option><option>Metal Craft</option><option>Jewellery</option></select></label><button class="primary">Save profile</button></form></div></section>
+<section class="view hidden" id="profileView">
+  <div class="panel buyer-profile-panel">
+    <p class="kicker">Account</p>
+    <h1>Buyer profile</h1>
+    <p>Manage your buyer details and interests.</p>
+    <form id="profileForm" class="profile-form">
+      <label>Full name<input id="name" placeholder="Your name"></label>
+      <label>Email<input id="email" type="email" placeholder="you@example.com"></label>
+      <label>Preferred craft<select id="interest"><option value="">Choose an interest</option><option>Textiles</option><option>Pottery</option><option>Wood Craft</option><option>Metal Craft</option><option>Jewellery</option></select></label>
+      <div class="profile-actions">
+        <button class="primary" type="submit">Save profile</button>
+        <button class="outline logout-button" id="logoutButton" type="button">Log out</button>
+      </div>
+    </form>
+  </div>
+</section>
 
 <section class="view hidden" id="settingsView"><div class="panel"><p class="kicker">Preferences</p><h1>Settings</h1><label class="setting">Language<select id="settingsLanguage"><option value="en">English</option><option value="hi">हिन्दी</option><option value="kn">ಕನ್ನಡ</option><option value="mr">मराठी</option></select></label><label class="setting">Personalised recommendations<input id="personalisation" type="checkbox" checked></label><button class="primary" id="saveSettings">Save settings</button></div></section>
 

@@ -1820,6 +1820,20 @@ async function saveProfile() {
   }
 }
 
+async function logoutArtisan() {
+  const button = $("#artisanLogoutButton");
+  if (button) button.disabled = true;
+
+  try {
+    await apiFetch(API.logout, { method: "POST" });
+    window.location.assign("/login");
+  } catch (error) {
+    console.error("Logout request failed:", error);
+    if (button) button.disabled = false;
+    toast(error.message || "Could not log out. Please try again.", "alert-circle");
+  }
+}
+
 
 
 function wireProfilePreview() {
@@ -2159,6 +2173,8 @@ if (publishButton) {
   $("#profileMenu")?.addEventListener("click", () => {
     navigate("profile");
   });
+
+  $("#artisanLogoutButton")?.addEventListener("click", logoutArtisan);
 
   document.addEventListener("keydown", event => {
     const target = event.target;

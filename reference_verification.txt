@@ -1,0 +1,193 @@
+KALASETU — REFERENCE VERIFICATION RECORD
+Verification date: 15 November 2026
+
+[1] Indiahandmade: A Digital Platform for India’s Craft Heritage
+Authors: Press Information Bureau, Government of India (institutional author).
+Year/date: 2026; posted 6 July 2026.
+Publisher: Press Information Bureau, Government of India.
+DOI: Not applicable.
+Verification URL: https://www.pib.gov.in/FactsheetDetails.aspx?ModuleId=16&NoteId=150719&id=150719&lang=1&reg=3
+Status: Verified on the official Government of India page.
+Relevant claims: Official context for the Indiahandmade marketplace and government-reported artisan counts. The page reports 64.66 lakh handloom and handicraft artisans and gender shares as of August 2025.
+Relevance: Medium; sector context only, not evidence about KalaSetu.
+Category: Industry background.
+Paper sections: Introduction, motivation.
+
+[2] A Preliminary Study on Popularizing Indian Handicrafts Using Internet Technology – A Bengal Specific Study
+Authors: Arunava Dalal; Subrata Chattopadhyay.
+Year: 2022 (available online 18 January 2022; proceedings are ICSE-2021).
+Venue: Proceedings of the 2nd International Conference on Sustainability and Equity; Atlantis Highlights in Social Sciences, Education and Humanities; pp. 52–58.
+DOI: 10.2991/ahsseh.k.220105.007.
+Verification URL: https://www.atlantis-press.com/proceedings/icse-21/125968854
+Status: Verified on the publisher’s proceedings page.
+Method and reported evidence: Qualitative content analysis based on in-depth interviews with 45 artisans from Bengal; the study proposes internet technology as an enabler. It reports no ML accuracy.
+Limitations for comparison: Regional qualitative study; not an algorithm benchmark or evaluation of KalaSetu.
+Relevance: Medium.
+Category: Directly related research / industry background.
+Paper sections: Introduction, related work, limitations.
+
+[3] Digital and innovative entrepreneurship in the Indian handicraft sector after the COVID-19 pandemic: challenges and opportunities
+Authors, publication order: Uma Shankar Yadav; Ravindra Tripathi; Mano Ashish Tripathi; Indrajit Ghosal; Ashish Kumar; Mitu Mandal; Akanksha Singh.
+Year: 2023; published 12 October 2023.
+Journal: Journal of Innovation and Entrepreneurship, vol. 12, article 69.
+DOI: 10.1186/s13731-023-00337-5.
+Verification URL: https://link.springer.com/article/10.1186/s13731-023-00337-5
+Status: Verified on the Springer Nature publisher page.
+Method and reported evidence: Qualitative, inductive content analysis with interviews of 48 newly established handicraft business owners in India; discusses digital transition drivers and barriers. No system-level ML score is reported.
+Limitations for comparison: Qualitative entrepreneurship study, not representative market data or an AI benchmark.
+Relevance: Medium.
+Category: Directly related research / industry background.
+Paper sections: Introduction, related work, limitations.
+
+[4] EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks
+Authors: Mingxing Tan; Quoc V. Le.
+Year: 2019.
+Venue: Proceedings of the 36th International Conference on Machine Learning, Proceedings of Machine Learning Research, vol. 97, pp. 6105–6114.
+DOI: No DOI listed on the PMLR record.
+Verification URL: https://proceedings.mlr.press/v97/tan19a.html
+Status: Verified on the PMLR proceedings page.
+Method and reported evidence: Compound scaling of convolutional-network depth, width, and input resolution; evaluates EfficientNet family on ImageNet and transfer-learning tasks.
+Limitations for comparison: Published benchmark data and model scale differ from KalaSetu’s three-head classifier fine-tuned on 12 synthetic images.
+Relevance: High for identifying the actual cataloguing backbone; no local accuracy transfer.
+Category: Foundational architecture.
+Paper sections: Related work, methodology, comparative analysis.
+
+[5] Torchvision efficientnet_b0 model documentation
+Authors: PyTorch/Torchvision documentation team (institutional).
+Year/version: Live documentation; version-specific benchmark table checked 15 November 2026.
+Publisher: PyTorch.
+DOI: Not applicable.
+Verification URL: https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.efficientnet_b0.html
+Status: Verified on official framework documentation.
+Method and reported evidence: Documents the pretrained ImageNet-1K EfficientNet-B0 weights and reports acc@1 77.692 and acc@5 93.532; 5,288,548 parameters.
+Limitations for comparison: ImageNet-1K single-label object classification is not KalaSetu craft/material/color evaluation.
+Relevance: High for the pretrained baseline and a clearly separated benchmark reference.
+Category: Supporting technical documentation / benchmark.
+Paper sections: Model implementation, comparative analysis.
+
+[6] XGBoost: A Scalable Tree Boosting System
+Authors: Tianqi Chen; Carlos Guestrin.
+Year: 2016.
+Venue: Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, San Francisco, CA, USA, pp. 785–794.
+DOI: 10.1145/2939672.2939785.
+Verification URL: https://doi.org/10.1145/2939672.2939785
+Status: Verified from the ACM publication record and DOI.
+Method and reported evidence: Scalable tree boosting system. The paper reports task-specific benchmark experiments, not a handicraft pricing benchmark.
+Limitations for comparison: No benchmark number can be transferred to a 30-row synthetic KalaSetu price set.
+Relevance: High for the implemented pricing and demand model families.
+Category: Foundational algorithm/system.
+Paper sections: Methodology, model implementation, comparative analysis.
+
+[7] CatBoost: Unbiased Boosting with Categorical Features
+Authors: Liudmila Prokhorenkova; Gleb Gusev; Aleksandr Vorobev; Anna Veronika Dorogush; Andrey Gulin.
+Year: 2018.
+Venue: Advances in Neural Information Processing Systems, vol. 31, pp. 6639–6649.
+DOI: No DOI listed in the NeurIPS proceedings record.
+Verification URL: https://proceedings.neurips.cc/paper_files/paper/2018/hash/14491b756b3a51daac41c24863285549-Abstract.html
+Status: Verified on the NeurIPS proceedings page.
+Method and reported evidence: Ordered boosting and categorical feature processing; paper compares methods on its own benchmark suite.
+Limitations for comparison: The KalaSetu candidate comparison uses four synthetic validation records and is not comparable to NeurIPS benchmark datasets.
+Relevance: High for the implemented CatBoost pricing candidate.
+Category: Algorithm-specific research.
+Paper sections: Methodology, model implementation, comparative analysis.
+
+[8] Random Forests
+Authors: Leo Breiman.
+Year: 2001.
+Journal: Machine Learning, vol. 45, no. 1, pp. 5–32.
+DOI: 10.1023/A:1010933404324.
+Verification URL: https://doi.org/10.1023/A:1010933404324
+Status: Verified from the DOI/publisher record.
+Method and reported evidence: Randomized ensemble of tree predictors; classification and regression analysis.
+Limitations for comparison: Published results are not a calibrated benchmark for KalaSetu’s synthetic pricing validation.
+Relevance: High for the implemented RandomForestRegressor pricing candidate.
+Category: Foundational algorithm.
+Paper sections: Methodology, comparative analysis.
+
+[9] Isolation Forest
+Authors: Fei Tony Liu; Kai Ming Ting; Zhi-Hua Zhou.
+Year: 2008.
+Venue: Proceedings of the 8th IEEE International Conference on Data Mining, Pisa, Italy, pp. 413–422.
+DOI: 10.1109/ICDM.2008.17.
+Verification URL: https://doi.org/10.1109/ICDM.2008.17
+Status: DOI, title, authors, venue, and pages cross-checked against IEEE/Xplore indexing and bibliographic records.
+Method and reported evidence: Unsupervised isolation-based anomaly detection; the paper evaluates its algorithm on its own datasets.
+Limitations for comparison: KalaSetu’s 30 synthetic rows and project risk-score mapping do not reproduce those experiments.
+Relevance: High for the anomaly module algorithm.
+Category: Foundational algorithm.
+Paper sections: Methodology, limitations.
+
+[10] An Overview of the Tesseract OCR Engine
+Author: Ray Smith.
+Year: 2007.
+Venue: Proceedings of the 9th International Conference on Document Analysis and Recognition (ICDAR 2007), Curitiba, Brazil, pp. 629–633.
+DOI: 10.1109/ICDAR.2007.4376991.
+Verification URL: https://doi.org/10.1109/ICDAR.2007.4376991
+Status: Verified from IEEE record/index and DOI metadata.
+Method and reported evidence: Describes the Tesseract OCR engine architecture; not a KalaSetu dataset evaluation.
+Relevance: High for the external OCR engine used by the project.
+Category: Foundational system paper.
+Paper sections: Related work, methodology, limitations.
+
+[11] TfidfVectorizer documentation
+Authors: Scikit-learn developers (institutional).
+Year/version: Live documentation; accessed 15 November 2026.
+Publisher: Scikit-learn.
+DOI: Not applicable.
+Verification URL: https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html
+Status: Verified on official scikit-learn documentation.
+Method: Corpus vocabulary and inverse-document-frequency weighted lexical feature matrix.
+Relevance: High for the NLP lexical representation; the project’s category classifier remains a separate keyword rule.
+Category: Supporting technical documentation.
+Paper sections: Methodology, model implementation.
+
+[12] The Truck Dispatching Problem
+Authors: George B. Dantzig; John H. Ramser.
+Year: 1959.
+Journal: Management Science, vol. 6, no. 1, pp. 80–91.
+DOI: 10.1287/mnsc.6.1.80.
+Verification URL: https://pubsonline.informs.org/doi/abs/10.1287/mnsc.6.1.80
+Status: Verified on the INFORMS publisher page.
+Method: Early formulation for routing a vehicle fleet while serving demands and minimizing mileage.
+Relevance: Medium; historical grounding for the logistics optimization problem.
+Category: Foundational operations research.
+Paper sections: Related work, future work.
+
+[13] OR-Tools Vehicle Routing documentation
+Author: Google (institutional).
+Year/version: Live technical documentation; accessed 15 November 2026.
+Publisher: Google for Developers.
+DOI: Not applicable.
+Verification URL: https://developers.google.com/optimization/routing
+Status: Verified on the official OR-Tools documentation.
+Method: Vehicle routing formulation and solver guidance; capacity-constrained VRP and search strategies are documented separately.
+Relevance: High for the OR-Tools routing implementation and correct terminology.
+Category: Supporting technical documentation.
+Paper sections: Methodology, system implementation.
+
+[14] Secure Hash Standard (SHS), FIPS PUB 180-4
+Author: National Institute of Standards and Technology.
+Year: 2015.
+Publisher: NIST.
+DOI: 10.6028/NIST.FIPS.180-4.
+Verification URL: https://csrc.nist.gov/pubs/fips/180-4/upd1/final
+Status: Verified on the official NIST publication record.
+Method: Specifies SHA-256 and other secure hash algorithms.
+Relevance: High for explaining the DPP integrity digest; a digest detects changes relative to the stored digest but does not by itself authenticate the record issuer.
+Category: Technical standard.
+Paper sections: Methodology, limitations.
+
+[15] Metrics and Scoring: Quantifying the Quality of Predictions
+Authors: Scikit-learn developers (institutional).
+Year/version: Live documentation; accessed 15 November 2026.
+Publisher: Scikit-learn.
+DOI: Not applicable.
+Verification URL: https://scikit-learn.org/stable/modules/model_evaluation.html
+Status: Verified on official scikit-learn documentation.
+Method: Definitions and implementation notes for regression and classification metrics used by the project.
+Relevance: High for the local evaluation scripts.
+Category: Evaluation methodology.
+Paper sections: Experimental setup, results.
+
+Cross-check note
+Bibliographic records above were checked against publisher, proceedings, government, standards, or official framework pages. Where a source has no DOI or page range, no missing metadata has been invented. Primary sources establish what a method or publication is; they do not establish local KalaSetu performance.

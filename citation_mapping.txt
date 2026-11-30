@@ -1,0 +1,37 @@
+KALASETU — PAPER-TO-REFERENCE MAPPING
+Audit snapshot: 15 November 2026
+
+| Research paper section | References | Why they fit |
+|---|---|---|
+| Abstract | None | Summarize only the project and its recorded evidence; abstract claims are traced in the body. |
+| Introduction | [1], [2], [3] | Government marketplace/sector context and qualitative research on artisan digital transition. |
+| Related work: artisan digitization | [1], [2], [3] | Institutional context and studies of internet access, craft entrepreneurship, and digital barriers. |
+| Related work: product image models | [4], [5] | EfficientNet architecture and the exact torchvision ImageNet-1K B0 benchmark, clearly separated from local results. |
+| Methodology: pricing and demand | [6], [8], [7] | XGBoost active family; Random Forest and CatBoost candidates. |
+| Methodology: anomaly detection | [9] | Isolation Forest method used by the anomaly experiment. |
+| Methodology: OCR and NLP | [10], [11] | External Tesseract engine and the TF-IDF representation. |
+| Methodology: logistics | [12], [13] | Vehicle-routing problem background and OR-Tools implementation documentation. |
+| Methodology: digital product passport | [14] | SHA-256 digest specification; cite only for the digest, not issuer authentication. |
+| Experimental setup and metrics | [15] | Definitions of MAE, RMSE, R-squared, precision/recall and related metrics. |
+| Comparative analysis | [4]–[10], [12] | Published method and benchmark context. All dataset-specific values remain separate from KalaSetu’s local results. |
+| Limitations and future work | [2], [3], [5], [10], [13], [14] | Context for qualitative limits, pretrained benchmark mismatch, external OCR, routes and hash trust limitations. |
+
+Suggested IEEE in-text examples
+
+- “A Government of India factsheet describes Indiahandmade as a marketplace connecting craft producers and buyers [1].”
+- “A Bengal-specific qualitative study interviewed 45 artisans and proposed internet-enabled promotion; it did not test an ML system [2].”
+- “Interviews with 48 new craft entrepreneurs examined drivers and barriers to digital entrepreneurship [3].”
+- “The project uses the EfficientNet-B0 architecture [4]; the torchvision ImageNet-1K weights report 77.692% top-1 accuracy on ImageNet-1K [5], which is not a KalaSetu result.”
+- “XGBoost is the active pricing model family in the current working-tree candidate-comparison pipeline [6].”
+- “The pricing experiment also compares Random Forest and CatBoost candidates [7], [8].”
+- “The anomaly detector wraps scikit-learn’s Isolation Forest implementation [9].”
+- “The OCR service calls the external Tesseract engine [10], while the NLP service uses TF-IDF features [11].”
+- “The route prototype formulates a capacity-constrained vehicle-routing task through OR-Tools [12], [13].”
+- “The passport integrity field is a SHA-256 digest [14]; matching a digest does not establish who authored a passport.”
+- “MAE, RMSE, and R-squared are computed using the project’s scikit-learn evaluation code [15].”
+
+Citation integrity rules
+- References [1]–[3] support problem context only; they do not validate KalaSetu’s product or impact.
+- Reference [5] is an ImageNet benchmark for pretrained weights, not a baseline score on KalaSetu’s 12-image dataset.
+- References [6]–[10] identify methods, not a guarantee that the project matches the results reported in those papers.
+- No bibliography entry is offered as the source of KalaSetu’s synthetic CSVs or local images.
